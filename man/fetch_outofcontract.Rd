@@ -4,10 +4,15 @@
 \alias{fetch_outofcontract}
 \title{Fetch Out of Contract AFL Players}
 \usage{
-fetch_outofcontract(year = 2026, source = "footywire", ...)
+fetch_outofcontract(
+  year = as.numeric(format(Sys.Date(), "\%Y")),
+  source = "footywire",
+  ...
+)
 }
 \arguments{
-\item{year}{Numeric. Year to fetch out of contract players (e.g. 2026).}
+\item{year}{Numeric. Year to fetch out of contract players (e.g. 2026).
+Defaults to the current year.}
 
 \item{source}{Data source. Default "footywire".}
 

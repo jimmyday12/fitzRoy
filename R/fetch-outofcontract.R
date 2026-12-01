@@ -5,12 +5,13 @@
 #' for a specified year. It currently uses FootyWire as the data source.
 #'
 #' @param year Numeric. Year to fetch out of contract players (e.g. 2026).
+#'   Defaults to the current year.
 #' @param source Data source. Default "footywire".
 #' @param ... Additional arguments passed to the source-specific function.
 #'
 #' @return A tibble with Player, Years_Service, Status, and Club columns.
 #' @export
-fetch_outofcontract <- function(year = 2026, source = "footywire", ...) {
+fetch_outofcontract <- function(year = as.numeric(format(Sys.Date(), "%Y")), source = "footywire", ...) {
   if (!is.numeric(year) || year < 2025) {
     cli::cli_abort(c(
       "x" = "Year '{year}' is not supported.",
@@ -29,11 +30,11 @@ fetch_outofcontract <- function(year = 2026, source = "footywire", ...) {
 
 #' Fetch Out of Contract AFL Players from FootyWire
 #'
-#' @param year Numeric. Year to fetch (e.g. 2026)
+#' @param year Numeric. Year to fetch (e.g. 2026). Defaults to the current year.
 #' @return A tibble
 #' @keywords internal
 #' @export
-fetch_outofcontract_footywire <- function(year = 2026) {
+fetch_outofcontract_footywire <- function(year = as.numeric(format(Sys.Date(), "%Y"))) {
   url <- paste0("https://www.footywire.com/afl/footy/out_of_contract_players?year=", year)
   page <- read_html_fitzroy(url)
   

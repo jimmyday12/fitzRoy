@@ -1,3 +1,11 @@
+# fitzRoy (development version)
+
+* Functions that had a hard-coded season as their default now default to the
+  current year, so they keep returning current data from 2027 on:
+  `fetch_outofcontract()` / `fetch_outofcontract_footywire()` (was 2026),
+  `fetch_supercoach_scores()` / `fetch_fantasy_scores()` (was 2025) and
+  `fetch_team_stats_vflstats()` (was 2025).
+
 # fitzRoy 1.8.0
 
 * Made the test suite resilient to a data source being briefly unreachable
