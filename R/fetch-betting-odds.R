@@ -4,9 +4,17 @@
 #'
 #' The data frame contains the home and away team as well as venue.
 #'
+#' @section Data availability:
+#' Footywire stopped publishing betting odds after the 2020 season, so data is
+#' only available for the 2010 to 2020 seasons. Requesting a later season
+#' returns no data for it and gives a warning saying so
+#' ([#157](https://github.com/jimmyday12/fitzRoy/issues/157)).
+#'
 #' @param start_season First season to return, in yyyy format. Earliest season with data available is 2010.
-#' @param end_season Last season to return, in yyyy format
-#' @return Returns a data frame containing betting odds and basic match info
+#' @param end_season Last season to return, in yyyy format. The last season
+#'   with data available is 2020 (see Data availability).
+#' @return Returns a data frame containing betting odds and basic match info,
+#'   or `NULL` if none of the requested seasons have data.
 #'
 #' @examples
 #' \dontrun{
@@ -17,7 +25,8 @@
 #' @importFrom rlang .data
 fetch_betting_odds_footywire <- function(start_season = "2010",
                                          end_season = lubridate::year(Sys.Date())) {
-  if (inherits(end_season, "Date")) format(end_season, "%Y")
+  if (inherits(start_season, "Date")) start_season <- format(start_season, "%Y")
+  if (inherits(end_season, "Date")) end_season <- format(end_season, "%Y")
 
   rename_home_away_columns <- function(col_name) {
     paste0(
@@ -59,8 +68,8 @@ fetch_betting_odds_footywire <- function(start_season = "2010",
   }
 
   fetch_valid_seasons <- function() {
-    page <- fetch_betting_odds_page(2010)
-    years <- page[[1]] %>%
+    page <- fetch_betting_odds_page_footywire(2010)
+    years <- page %>%
       rvest::html_nodes("option") %>%
       rvest::html_text() %>%
       stringr::str_extract("[0-9]*")
@@ -75,12 +84,6 @@ fetch_betting_odds_footywire <- function(start_season = "2010",
       rvest::html_nodes(., data_table_row_selector)
 
     if (length(table_rows) == 0) {
-      warning(paste0(
-        "Skipping ",
-        season, ",
-                     because it doesn't have any data."
-      ))
-
       return(NULL)
     }
 
@@ -113,15 +116,6 @@ fetch_betting_odds_footywire <- function(start_season = "2010",
       .$rows %>%
       normalize_row_length(.) %>%
       purrr::map(~ c(.x, as.character(season)))
-  }
-
-  fetch_betting_odds_page <- function(season) {
-    footywire_betting_url <- "https://www.footywire.com/afl/footy/afl_betting"
-
-    season %>%
-      paste0(footywire_betting_url, "?year=", .) %>%
-      read_html_fitzroy(.) %>%
-      list(., season)
   }
 
   convert_to_data_frame <- function(raw_season_data) {
@@ -191,61 +185,61 @@ fetch_betting_odds_footywire <- function(start_season = "2010",
       )
   }
 
-  valid_seasons <- fetch_valid_seasons()
-  valid_end_season <- min(
-    as.numeric(end_season),
-    max(valid_seasons, na.rm = TRUE)
-  )
+  start_season <- suppressWarnings(as.numeric(start_season))
+  end_season <- suppressWarnings(as.numeric(end_season))
 
-  if (is.na(valid_end_season)) {
-    stop(paste0(valid_end_season, " couldn't be coerced to a valid year."))
+  if (length(start_season) != 1 || is.na(start_season)) {
+    stop("start_season couldn't be coerced to a valid year.")
+  }
+  if (length(end_season) != 1 || is.na(end_season)) {
+    stop("end_season couldn't be coerced to a valid year.")
   }
 
-  if (as.numeric(end_season) > valid_end_season) {
+  if (start_season < first_betting_season) {
     warning(
       paste0(
-        valid_end_season,
-        " is the last season for which betting data is available,
-        so ending in ",
-        valid_end_season,
-        " instead of ",
-        end_season
+        first_betting_season, " is the first season for which betting data is available, ",
+        "so starting from ", first_betting_season, " instead of ", start_season
       )
     )
+    start_season <- first_betting_season
   }
 
-  valid_start_season <- max(as.numeric(start_season), min(valid_seasons, na.rm = TRUE))
-  valid_start_season <- min(valid_start_season, valid_end_season)
+  requested_seasons <- if (start_season <= end_season) start_season:end_season else numeric()
 
-  if (is.na(valid_start_season)) {
-    stop(paste0(valid_start_season, " couldn't be coerced to a valid year."))
-  }
-
-  if (as.numeric(start_season) < valid_start_season) {
-    warning(
-      paste0(
-        "2010 is the first season for which betting data is available, ",
-        "so starting from 2010 instead of ",
-        start_season
-      )
-    )
-  }
-
-
-  season_range <- valid_start_season:valid_end_season
-  season_range <- season_range[season_range %in% valid_seasons]
-
-  if (length(season_range) < 1) {
+  if (length(requested_seasons) == 0) {
     cli::cli_warn("No valid seasons found")
-    return(NA)
+    return(NULL)
+  }
+
+  # Seasons after 2020 are only fetched if footywire still lists them
+  valid_seasons <- fetch_valid_seasons()
+  season_range <- requested_seasons[requested_seasons %in% valid_seasons]
+
+  read_season <- function(season) {
+    if (season <= last_betting_season) {
+      return(fetch_betting_odds_page_footywire(season))
+    }
+    # footywire no longer publishes these, so a failed read is "no data"
+    tryCatch(fetch_betting_odds_page_footywire(season), error = function(e) NULL)
   }
 
   betting_dfs <- season_range %>%
-    purrr::map(fetch_betting_odds_page) %>%
-    purrr::map(., ~ do.call(extract_table_rows, .)) %>%
+    purrr::map(function(season) {
+      page <- read_season(season)
+      if (is.null(page)) {
+        return(NULL)
+      }
+      extract_table_rows(page, season)
+    }) %>%
     purrr::map(convert_to_data_frame)
 
-  if (all(betting_dfs %>% purrr::map_lgl(is.null))) {
+  has_data <- !purrr::map_lgl(betting_dfs, is.null)
+  missing_seasons <- setdiff(requested_seasons, season_range[has_data])
+
+  warn_missing_betting_seasons(missing_seasons)
+
+  if (!any(has_data)) {
     return(NULL)
   }
 
@@ -274,4 +268,50 @@ fetch_betting_odds_footywire <- function(start_season = "2010",
     dplyr::mutate(Venue = replace_venues(.data$Venue)) %>%
     dplyr::filter(!is.na(.data$Date)) %>%
     dplyr::arrange(.data$Date)
+}
+
+
+first_betting_season <- 2010
+last_betting_season <- 2020
+
+#' Read a footywire betting odds page
+#'
+#' @param season Season to read.
+#' @return An xml document.
+#' @keywords internal
+#' @noRd
+fetch_betting_odds_page_footywire <- function(season) {
+  paste0("https://www.footywire.com/afl/footy/afl_betting?year=", season) %>%
+    read_html_fitzroy()
+}
+
+#' Warn about requested betting odds seasons with no data
+#'
+#' Seasons after `last_betting_season` get one warning explaining that
+#' footywire stopped publishing betting odds after 2020
+#' ([#157](https://github.com/jimmyday12/fitzRoy/issues/157)).
+#'
+#' @param seasons Requested seasons that returned no data.
+#' @keywords internal
+#' @noRd
+warn_missing_betting_seasons <- function(seasons) {
+  after <- seasons[seasons > last_betting_season]
+  before <- seasons[seasons <= last_betting_season]
+
+  if (length(after) > 0) {
+    cli::cli_warn(
+      c(
+        "No betting odds available for {cli::qty(length(after))}season{?s} {.val {after}}.",
+        "i" = "Footywire stopped publishing betting odds after the {.val {last_betting_season}} season, so {.fn fetch_betting_odds_footywire} only has data from {.val {first_betting_season}} to {.val {last_betting_season}}."
+      ),
+      class = "fitzRoy_betting_odds_unavailable"
+    )
+  }
+
+  if (length(before) > 0) {
+    n <- length(before)
+    cli::cli_warn("Skipping {cli::qty(n)}season{?s} {.val {before}}, because {cli::qty(n)}{?it doesn't/they don't} have any data.")
+  }
+
+  invisible(seasons)
 }

@@ -72,6 +72,15 @@ By default the source used will be the official AFL website.
 can be called directly and return data from AFL website, AFL Tables and
 Squiggle, respectively.
 }
+\details{
+For \code{\link[=fetch_player_stats_footywire]{fetch_player_stats_footywire()}}, \code{round_number} filters to the given
+round(s) before any match data is downloaded, so only those matches are
+fetched. Rounds are numbered as on footywire: "Round N" is \code{N} (the 2024
+Opening Round is footywire's "Round 0"), and finals continue on from the
+last home-and-away round (e.g. in 2024 the Qualifying and Elimination Finals
+are round 25 and the Grand Final is round 28). A round name such as
+\code{"Grand Final"} can also be given.
+}
 \examples{
 \dontrun{
 # Return data for whole season from footywire
@@ -91,6 +100,9 @@ fetch_player_stats(2015, round = 5, source = "fryzigg")
 fetch_player_stats_afltables(2020)
 fetch_fixture_fryzigg(2020)
 fetch_player_stats_footywire(2020)
+
+# Only download one round from footywire
+fetch_player_stats_footywire(2024, round_number = 1)
 }
 
 }

@@ -12,10 +12,12 @@ fetch_betting_odds_footywire(
 \arguments{
 \item{start_season}{First season to return, in yyyy format. Earliest season with data available is 2010.}
 
-\item{end_season}{Last season to return, in yyyy format}
+\item{end_season}{Last season to return, in yyyy format. The last season
+with data available is 2020 (see Data availability).}
 }
 \value{
-Returns a data frame containing betting odds and basic match info
+Returns a data frame containing betting odds and basic match info,
+or \code{NULL} if none of the requested seasons have data.
 }
 \description{
 \code{fetch_betting_odds_footywire} returns a data frame containing betting odds and basic match info for Men's AFL matches.
@@ -23,6 +25,14 @@ Returns a data frame containing betting odds and basic match info
 \details{
 The data frame contains the home and away team as well as venue.
 }
+\section{Data availability}{
+
+Footywire stopped publishing betting odds after the 2020 season, so data is
+only available for the 2010 to 2020 seasons. Requesting a later season
+returns no data for it and gives a warning saying so
+(\href{https://github.com/jimmyday12/fitzRoy/issues/157}{#157}).
+}
+
 \examples{
 \dontrun{
 fetch_betting_odds_footywire(2012, 2018)

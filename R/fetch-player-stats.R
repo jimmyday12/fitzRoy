@@ -32,6 +32,9 @@
 #' fetch_player_stats_afltables(2020)
 #' fetch_fixture_fryzigg(2020)
 #' fetch_player_stats_footywire(2020)
+#'
+#' # Only download one round from footywire
+#' fetch_player_stats_footywire(2024, round_number = 1)
 #' }
 #'
 #' @family fetch fixture functions
@@ -294,15 +297,19 @@ fetch_player_stats_fryzigg <- function(season = NULL, round_number = NULL, comp 
 }
 
 #' @param check_existing logical, should we check existing data. This will likely be removed in future version as it takes a long time to re-scrape data
+#' @details
+#' For [fetch_player_stats_footywire()], `round_number` filters to the given
+#' round(s) before any match data is downloaded, so only those matches are
+#' fetched. Rounds are numbered as on footywire: "Round N" is `N` (the 2024
+#' Opening Round is footywire's "Round 0"), and finals continue on from the
+#' last home-and-away round (e.g. in 2024 the Qualifying and Elimination Finals
+#' are round 25 and the Grand Final is round 28). A round name such as
+#' `"Grand Final"` can also be given.
 #' @rdname fetch_player_stats
 #' @export
 fetch_player_stats_footywire <- function(season = NULL, round_number = NULL, check_existing = TRUE) {
   if (!rlang::is_bool(check_existing)) {
     stop(glue::glue("check_existing should be TRUE or FALSE, not `{class(check_existing)}`")) # nolint
-  }
-
-  if (!is.null(round_number)) {
-    cli::cli_inform("{.field round_number} is not currently used for {.code fetch_player_stats_footywire}.Returning data for all rounds in specified seasons")
   }
 
   season <- check_season(season)
@@ -312,45 +319,51 @@ fetch_player_stats_footywire <- function(season = NULL, round_number = NULL, che
 
   cli::cli_progress_step("Getting match IDs")
 
-  fw_ids <- start_year:end_year %>%
-    purrr::map(~ paste0("https://www.footywire.com/afl/footy/ft_match_list?year=", .)) %>%
-    # nolint
-    purrr::map(read_html_fitzroy) %>%
-    purrr::map(~ rvest::html_nodes(., ".data:nth-child(5) a")) %>%
-    purrr::map(~ rvest::html_attr(., "href")) %>%
-    purrr::map(~ stringr::str_extract(., "\\d+")) %>%
-    purrr::map_if(is.character, as.numeric) %>%
-    purrr::reduce(c)
+  match_list <- fetch_footywire_match_list(start_year:end_year)
 
+  if (!is.null(round_number)) {
+    match_list <- filter_footywire_rounds(match_list, round_number)
+
+    if (nrow(match_list) == 0) {
+      seasons <- unique(c(start_year, end_year))
+      cli::cli_warn(
+        "No completed matches found on footywire for round {.val {round_number}} in season {.val {seasons}}."
+      )
+      return(tibble::tibble())
+    }
+  }
+
+  fw_ids <- match_list$Match_id
+
+  # Keep only the requested seasons and (if given) rounds
+  filter_requested <- function(dat) {
+    dat <- dat %>%
+      dplyr::filter(.data$Season >= min(season) & .data$Season <= max(season))
+    if (!is.null(round_number)) {
+      dat <- dat %>%
+        dplyr::filter(.data$Match_id %in% fw_ids)
+    }
+    tibble::as_tibble(dat)
+  }
 
   # First, load data from github
   if (check_existing) {
     url <- "https://github.com/jimmyday12/fitzRoy_data"
     cli::cli_progress_step("Checking data on {.url {url}}")
 
-    dat_url2 <- "https://github.com/jimmyday12/fitzroy_data/releases/download/data/footywire_player_stats.parquet" # nolint
-
-    tmp <- tempfile(fileext = ".parquet")
-    utils::download.file(dat_url2, tmp, quiet = TRUE, mode = "wb")
-    dat_git <- nanoparquet::read_parquet(tmp)
-    unlink(tmp)
-
-    dat_git <- dat_git %>%
-      dplyr::filter(.data$Season >= min(season) & .data$Season <= max(season))
+    dat_git <- filter_requested(load_footywire_stats_cache())
 
     # Check what's still missing
     git_ids <- fw_ids[!fw_ids %in% dat_git$Match_id]
 
-
     if (length(git_ids) == 0) {
       cli::cli_inform("No new matches found - returning data cached on github")
 
-      return(tibble::as_tibble(dat_git))
+      return(dat_git)
     } else {
       n <- length(git_ids)
       url <- "www.footywire.com"
       cli::cli_progress_step("New data found for {.val {n}} matches - downloading from {.url {url}}")
-
 
       new_data <- fetch_footywire_stats(git_ids)
 
@@ -358,22 +371,53 @@ fetch_player_stats_footywire <- function(season = NULL, round_number = NULL, che
 
       dat <- dat_git %>% dplyr::bind_rows(new_data)
 
-      dat <- dat %>%
-        dplyr::filter(.data$Season >= min(season) & .data$Season <= max(season))
-
-      return(tibble::as_tibble(dat))
+      return(filter_requested(dat))
     }
   } else {
-    cli::cli_progress_step("Downloading all data. Warning - this takes a long time")
-    all_data_ids <- fw_ids
+    if (is.null(round_number)) {
+      cli::cli_progress_step("Downloading all data. Warning - this takes a long time")
+    }
 
-    dat <- fetch_footywire_stats(all_data_ids)
+    dat <- fetch_footywire_stats(fw_ids)
 
-    dat <- dat %>%
-      dplyr::filter(.data$Season >= min(season) & .data$Season <= max(season))
-
-    return(tibble::as_tibble(dat))
+    return(filter_requested(dat))
   }
+}
+
+#' Load the cached footywire player stats from fitzRoy_data
+#'
+#' @keywords internal
+#' @noRd
+load_footywire_stats_cache <- function() {
+  dat_url <- "https://github.com/jimmyday12/fitzroy_data/releases/download/data/footywire_player_stats.parquet" # nolint
+
+  tmp <- tempfile(fileext = ".parquet")
+  on.exit(unlink(tmp), add = TRUE)
+  utils::download.file(dat_url, tmp, quiet = TRUE, mode = "wb")
+  nanoparquet::read_parquet(tmp)
+}
+
+#' Filter a footywire match list to the requested round(s)
+#'
+#' @param match_list Output of `fetch_footywire_match_list()`.
+#' @param round_number Numeric round number(s), or character round name(s)
+#'   such as "Grand Final" (matched case-insensitively).
+#'
+#' @keywords internal
+#' @noRd
+filter_footywire_rounds <- function(match_list, round_number) {
+  if (is.character(round_number)) {
+    wanted <- tolower(stringr::str_squish(round_number))
+    return(match_list %>%
+      dplyr::filter(tolower(.data$Round.Name) %in% wanted))
+  }
+
+  if (!is.numeric(round_number)) {
+    cli::cli_abort("{.arg round_number} should be numeric (or a round name), not {.cls {class(round_number)}}")
+  }
+
+  match_list %>%
+    dplyr::filter(.data$Round %in% round_number)
 }
 
 # silence global variable NOTES

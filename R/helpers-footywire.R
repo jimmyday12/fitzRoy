@@ -239,6 +239,129 @@ fetch_footywire_match_ids <- function(season) {
     stringr::str_extract("[0-9]+")
 }
 
+#' Fetch footywire match IDs with their rounds
+#'
+#' Reads footywire's match list page for each season and returns one row per
+#' completed match, with the round it was played in.
+#'
+#' @param season A numeric vector of seasons.
+#' @return A tibble with columns `Season`, `Round.Name`, `Round` and
+#'   `Match_id`.
+#'
+#' @keywords internal
+#' @noRd
+fetch_footywire_match_list <- function(season) {
+  season %>%
+    purrr::map(function(s) {
+      paste0("https://www.footywire.com/afl/footy/ft_match_list?year=", s) %>%
+        read_html_fitzroy() %>%
+        parse_footywire_match_list(season = s)
+    }) %>%
+    dplyr::bind_rows()
+}
+
+#' Parse a footywire match list page
+#'
+#' Walks the rows of footywire's `ft_match_list` page in order. Round header
+#' rows (e.g. "Round 1", "Qualifying Final") set the current round, and each
+#' match row that links to its match statistics (the 5th `.data` cell) is
+#' recorded against that round.
+#'
+#' @param html An xml document of a `ft_match_list` page.
+#' @param season The season the page is for.
+#' @return A tibble with columns `Season`, `Round.Name`, `Round` and
+#'   `Match_id`. `Round` is the round number: "Round N" is `N` (so footywire's
+#'   "Round 0" is the Opening Round) and finals continue on from the last
+#'   home-and-away round.
+#'
+#' @keywords internal
+#' @noRd
+parse_footywire_match_list <- function(html, season) {
+  empty <- tibble::tibble(
+    Season = numeric(), Round.Name = character(),
+    Round = numeric(), Match_id = numeric()
+  )
+
+  # Only the innermost rows: the page nests its tables, so outer rows would
+  # otherwise contain the text of every round
+  rows <- rvest::html_nodes(html, xpath = "//tr[not(.//tr)]")
+  if (length(rows) == 0) {
+    return(empty)
+  }
+
+  round_name_regex <- stringr::regex("round|final", ignore_case = TRUE)
+
+  current_round <- NA_character_
+  round_names <- character()
+  ids <- character()
+
+  for (row in rows) {
+    link <- row %>%
+      rvest::html_nodes(".data:nth-child(5) a") %>%
+      rvest::html_attr("href")
+
+    if (length(link) > 0) {
+      ids <- c(ids, stringr::str_extract(link[[1]], "\\d+"))
+      round_names <- c(round_names, current_round)
+      next
+    }
+
+    # Round headers have no .data cells; match rows without a stats link
+    # (byes, upcoming matches) are skipped
+    has_data_cells <- length(rvest::html_nodes(row, ".data")) > 0
+    text <- stringr::str_squish(rvest::html_text(row))
+    if (!has_data_cells && nzchar(text) && nchar(text) <= 30 &&
+      stringr::str_detect(text, round_name_regex)) {
+      current_round <- text
+    }
+  }
+
+  if (length(ids) == 0) {
+    return(empty)
+  }
+
+  tibble::tibble(
+    Season = as.numeric(season),
+    Round.Name = round_names,
+    Round = footywire_round_number(round_names),
+    Match_id = as.numeric(ids)
+  ) %>%
+    dplyr::filter(!is.na(.data$Match_id))
+}
+
+#' Convert footywire round names to round numbers
+#'
+#' "Round N" becomes `N`. Finals are numbered on from the last home-and-away
+#' round of the season (week 1 of the finals is the last round + 1, and so on).
+#'
+#' @param round_names A character vector of round names for one season.
+#' @return A numeric vector the same length as `round_names`, `NA` where the
+#'   name couldn't be parsed.
+#'
+#' @keywords internal
+#' @noRd
+footywire_round_number <- function(round_names) {
+  if (length(round_names) == 0) {
+    return(numeric())
+  }
+
+  regular <- stringr::str_match(round_names, DIGITS)[, 2] %>%
+    as.numeric()
+  max_regular <- suppressWarnings(max(regular, na.rm = TRUE))
+  if (!is.finite(max_regular)) max_regular <- 0
+
+  parse <- parse_round_name(max_regular)
+
+  round_names %>%
+    purrr::map_dbl(function(name) {
+      if (is.na(name)) {
+        return(NA_real_)
+      }
+      out <- parse(name)
+      if (is.null(out)) NA_real_ else as.numeric(out)
+    })
+}
+
 #' Extract match data
 #'
 #' Extracts match data from footywire given a valid match ID.
