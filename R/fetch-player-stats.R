@@ -301,7 +301,7 @@ fetch_player_stats_fryzigg <- function(season = NULL, round_number = NULL, comp 
 #' For [fetch_player_stats_footywire()], `round_number` filters to the given
 #' round(s) before any match data is downloaded, so only those matches are
 #' fetched. Rounds are numbered as on footywire: "Round N" is `N` (the 2024
-#' Opening Round is footywire's "Round 0"), and finals continue on from the
+#' Opening Round is "Round 0" on footywire), and finals continue on from the
 #' last home-and-away round (e.g. in 2024 the Qualifying and Elimination Finals
 #' are round 25 and the Grand Final is round 28). A round name such as
 #' `"Grand Final"` can also be given.

@@ -5,7 +5,7 @@
   ([#252](https://github.com/jimmyday12/fitzRoy/issues/252)). It reads the
   season's match list from footywire, keeps only matches in the requested
   round(s) and downloads just those, rather than the whole season.
-  `round_number` takes footywire's round numbers ("Round 0" is `0`, finals
+  `round_number` takes round numbers as footywire shows them ("Round 0" is `0`, finals
   follow on from the last home-and-away round), several rounds (e.g. `1:3`) or
   a round name such as `"Grand Final"`. `check_existing = TRUE` still returns
   matches already cached on fitzRoy_data and only scrapes the ones missing from
