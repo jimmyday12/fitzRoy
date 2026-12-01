@@ -14,6 +14,16 @@
   (was 2025) and
   [`fetch_team_stats_vflstats()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_team_stats_vflstats.md)
   (was 2025).
+- The Squiggle tests for
+  [`fetch_results_squiggle()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_results.md),
+  [`fetch_fixture_squiggle()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_fixture.md),
+  [`fetch_squiggle_data()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_squiggle_data.md)
+  and
+  [`get_squiggle_data()`](https://jimmyday12.github.io/fitzRoy/reference/get_squiggle_data.md)
+  now skip instead of failing when api.squiggle.com.au refuses a CI
+  runner’s request (e.g. `HTTP 403 Forbidden`), as the
+  [`fetch_ladder_squiggle()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_ladder.md)
+  test already did. Assertion failures still fail the build.
 
 ## fitzRoy 1.8.0
 
