@@ -4,10 +4,10 @@
 \alias{fetch_outofcontract_footywire}
 \title{Fetch Out of Contract AFL Players from FootyWire}
 \usage{
-fetch_outofcontract_footywire(year = 2026)
+fetch_outofcontract_footywire(year = as.numeric(format(Sys.Date(), "\%Y")))
 }
 \arguments{
-\item{year}{Numeric. Year to fetch (e.g. 2026)}
+\item{year}{Numeric. Year to fetch (e.g. 2026). Defaults to the current year.}
 }
 \value{
 A tibble

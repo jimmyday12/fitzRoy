@@ -50,16 +50,17 @@ test_that("fetch_outofcontract errors on unsupported source", {
 })
 
 test_that("fetch_outofcontract errors on unsupported year", {
-  skip_if_footywire_unreachable()
+  # Years before 2025 are rejected before any request is made, so this needs
+  # no network. (It used to pass `current year - 1`, which is a supported year,
+  # so it only "passed" when the footywire request itself happened to fail.)
+  expect_error(
+    fetch_outofcontract(year = 2024, source = "footywire"),
+    regexp = "Only years 2025 and onwards are supported"
+  )
+})
 
-  footywire_resilient({
-  
-    yr <- Sys.Date() %>%
-      format("%Y") %>%
-      as.numeric()
-  
-    expect_error(
-      fetch_outofcontract(year = yr-1, source = "footywire")
-    )
-  })
+test_that("fetch_outofcontract defaults to the current year", {
+  current_year <- as.numeric(format(Sys.Date(), "%Y"))
+  expect_equal(eval(formals(fetch_outofcontract)$year), current_year)
+  expect_equal(eval(formals(fetch_outofcontract_footywire)$year), current_year)
 })

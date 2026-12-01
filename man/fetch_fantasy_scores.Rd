@@ -4,10 +4,10 @@
 \alias{fetch_fantasy_scores}
 \title{Fetch AFL Fantasy (Dream Team) Scores}
 \usage{
-fetch_fantasy_scores(year = 2025, rounds = 1:30)
+fetch_fantasy_scores(year = as.numeric(format(Sys.Date(), "\%Y")), rounds = 1:30)
 }
 \arguments{
-\item{year}{Integer. AFL season year.}
+\item{year}{Integer. AFL season year. Defaults to the current year.}
 
 \item{rounds}{Integer vector. Rounds to fetch (default: 1:30).}
 }
