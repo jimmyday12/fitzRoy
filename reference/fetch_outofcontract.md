@@ -6,14 +6,19 @@ a specified year. It currently uses FootyWire as the data source.
 ## Usage
 
 ``` r
-fetch_outofcontract(year = 2026, source = "footywire", ...)
+fetch_outofcontract(
+  year = as.numeric(format(Sys.Date(), "%Y")),
+  source = "footywire",
+  ...
+)
 ```
 
 ## Arguments
 
 - year:
 
-  Numeric. Year to fetch out of contract players (e.g. 2026).
+  Numeric. Year to fetch out of contract players (e.g. 2026). Defaults
+  to the current year.
 
 - source:
 
