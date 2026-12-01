@@ -1,5 +1,10 @@
 # fitzRoy (development version)
 
+* Functions that had a hard-coded season as their default now default to the
+  current year, so they keep returning current data from 2027 on:
+  `fetch_outofcontract()` / `fetch_outofcontract_footywire()` (was 2026),
+  `fetch_supercoach_scores()` / `fetch_fantasy_scores()` (was 2025) and
+  `fetch_team_stats_vflstats()` (was 2025).
 * Fixed `fetch_player_details(current = FALSE, source = "AFL")` and
   `fetch_player_details_afl(current = FALSE)`, which errored with
   `` `season` must be size N or 1, not M `` for every call

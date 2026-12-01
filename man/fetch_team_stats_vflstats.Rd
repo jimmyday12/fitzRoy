@@ -5,13 +5,13 @@
 \title{Fetch VFLM/VFLW Team Stats from vflstats}
 \usage{
 fetch_team_stats_vflstats(
-  season = 2025,
+  season = as.numeric(format(Sys.Date(), "\%Y")),
   summary_type = c("totals", "averages"),
   comp = c("VFLM", "VFLW")
 )
 }
 \arguments{
-\item{season}{Integer. A year from 2021 onward.}
+\item{season}{Integer. A year from 2021 onward. Defaults to the current year.}
 
 \item{summary_type}{Either "totals" or "averages".}
 

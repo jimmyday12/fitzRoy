@@ -188,13 +188,13 @@ fetch_team_stats_footywire <- function(season,
 
 #' Fetch VFLM/VFLW Team Stats from vflstats
 #'
-#' @param season Integer. A year from 2021 onward.
+#' @param season Integer. A year from 2021 onward. Defaults to the current year.
 #' @param summary_type Either "totals" or "averages".
 #' @param comp Competition code: "VFLM" or "VFLW".
 #'
 #' @return A tibble of team-level statistics.
 #' @keywords internal
-fetch_team_stats_vflstats <- function(season = 2025,
+fetch_team_stats_vflstats <- function(season = as.numeric(format(Sys.Date(), "%Y")),
                                       summary_type = c("totals", "averages"),
                                       comp = c("VFLM", "VFLW")) {
   summary_type <- match.arg(summary_type)

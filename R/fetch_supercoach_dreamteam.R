@@ -32,23 +32,23 @@ fetch_scores <- function(type = c("supercoach", "dream_team"), ...) {
 
 #' Fetch Supercoach Scores
 #'
-#' @param year Integer. AFL season year.
+#' @param year Integer. AFL season year. Defaults to the current year.
 #' @param rounds Integer vector. Rounds to fetch (default: 1:30).
 #'
 #' @return A data frame of Supercoach scores.
 #' @export
-fetch_supercoach_scores <- function(year = 2025, rounds = 1:30) {
+fetch_supercoach_scores <- function(year = as.numeric(format(Sys.Date(), "%Y")), rounds = 1:30) {
   fetch_scores_by_type(year = year, rounds = rounds, type = "supercoach")
 }
 
 #' Fetch AFL Fantasy (Dream Team) Scores
 #'
-#' @param year Integer. AFL season year.
+#' @param year Integer. AFL season year. Defaults to the current year.
 #' @param rounds Integer vector. Rounds to fetch (default: 1:30).
 #'
 #' @return A data frame of Dream Team scores.
 #' @export
-fetch_fantasy_scores <- function(year = 2025, rounds = 1:30) {
+fetch_fantasy_scores <- function(year = as.numeric(format(Sys.Date(), "%Y")), rounds = 1:30) {
   fetch_scores_by_type(year = year, rounds = rounds, type = "dream_team")
 }
 
