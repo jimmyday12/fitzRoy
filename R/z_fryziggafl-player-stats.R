@@ -17,7 +17,7 @@
 
 get_fryzigg_stats <- function(start = 1897,
                               end = as.numeric(format(Sys.Date(), "%Y"))) {
-  lifecycle::deprecate_warn(
+  lifecycle::deprecate_stop(
     "1.0.0",
     "get_fryzigg_stats()",
     "fetch_player_stats_fryzigg()"

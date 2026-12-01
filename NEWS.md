@@ -1,5 +1,22 @@
 # fitzRoy (development version)
 
+## Breaking changes
+
+* The 15 internal functions deprecated in 1.0.0 have advanced from
+  `lifecycle::deprecate_warn()` to `lifecycle::deprecate_stop()` and now error
+  with a pointer to their replacement instead of warning
+  ([#291](https://github.com/jimmyday12/fitzRoy/issues/291)): `get_match_results()`,
+  `get_afltables_stats()`, `get_footywire_stats()`, `update_footywire_stats()`,
+  `get_fixture()`, `get_footywire_betting_odds()`, `get_footywire_match_results()`,
+  `get_footywire_match_ids()`, `get_fryzigg_stats()`, `get_aflw_player_stats()`,
+  `get_afl_fixture()`, `return_ladder()`, `get_squiggle_data()`,
+  `get_aflw_cookie()` and `get_aflw_match_data()`. None are exported, so this
+  only affects code calling them through `fitzRoy:::`.
+* Removed `get_score_progression_raw()`, which has been defunct
+  (`deprecate_stop()`) since 1.0.0.
+
+## Other changes
+
 * Functions that had a hard-coded season as their default now default to the
   current year, so they keep returning current data from 2027 on:
   `fetch_outofcontract()` / `fetch_outofcontract_footywire()` (was 2026),

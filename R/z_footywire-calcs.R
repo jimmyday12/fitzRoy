@@ -15,7 +15,7 @@
 #' }
 #' @keywords internal
 get_footywire_stats <- function(ids) {
-  lifecycle::deprecate_warn(
+  lifecycle::deprecate_stop(
     "1.0.0",
     "get_footywire_stats()",
     "fetch_footywire_stats()"
@@ -40,7 +40,7 @@ get_footywire_stats <- function(ids) {
 #' }
 #' @keywords internal
 update_footywire_stats <- function(check_existing = TRUE) {
-  lifecycle::deprecate_warn(
+  lifecycle::deprecate_stop(
     "1.0.0",
     "update_footywire_stats()",
     "fetch_player_stats_footywire()"
@@ -70,7 +70,7 @@ update_footywire_stats <- function(check_existing = TRUE) {
 #' @keywords internal
 get_fixture <- function(season = lubridate::year(Sys.Date()),
                         convert_date = FALSE) {
-  lifecycle::deprecate_warn(
+  lifecycle::deprecate_stop(
     "1.0.0",
     "get_fixture()",
     "fetch_fixture()"
@@ -100,7 +100,7 @@ get_fixture <- function(season = lubridate::year(Sys.Date()),
 #' @keywords internal
 get_footywire_betting_odds <- function(start_season = "2010",
                                        end_season = lubridate::year(Sys.Date())) {
-  lifecycle::deprecate_warn(
+  lifecycle::deprecate_stop(
     "1.0.0",
     "get_footywire_betting_odds()",
     "fetch_betting_odds_footywire()"
