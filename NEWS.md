@@ -22,6 +22,11 @@
   `fetch_outofcontract()` / `fetch_outofcontract_footywire()` (was 2026),
   `fetch_supercoach_scores()` / `fetch_fantasy_scores()` (was 2025) and
   `fetch_team_stats_vflstats()` (was 2025).
+* The Squiggle tests for `fetch_results_squiggle()`, `fetch_fixture_squiggle()`
+  and `fetch_squiggle_data()` now skip instead of failing
+  when api.squiggle.com.au refuses a CI runner's request (e.g. `HTTP 403
+  Forbidden`), as the `fetch_ladder_squiggle()` test already did. Assertion
+  failures still fail the build.
 
 # fitzRoy 1.8.0
 
