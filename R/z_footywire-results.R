@@ -15,7 +15,7 @@
 #' }
 #' @keywords internal
 get_footywire_match_results <- function(season, last_n_matches = NULL) {
-  lifecycle::deprecate_warn(
+  lifecycle::deprecate_stop(
     "1.0.0",
     "get_footywire_match_results()",
     "fetch_results_footywire()"
@@ -43,7 +43,7 @@ get_footywire_match_results <- function(season, last_n_matches = NULL) {
 #' }
 #' @keywords internal
 get_footywire_match_ids <- function(season) {
-  lifecycle::deprecate_warn(
+  lifecycle::deprecate_stop(
     "1.0.0",
     "get_footywire_match_ids()",
     "fetch_footywire_match_ids()"

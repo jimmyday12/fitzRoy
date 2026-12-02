@@ -15,7 +15,7 @@
 #' }
 #' @keywords internal
 get_match_results <- function(season = NULL) {
-  lifecycle::deprecate_warn(
+  lifecycle::deprecate_stop(
     "1.0.0",
     "get_match_results()",
     "fetch_results_afltables()"

@@ -15,7 +15,7 @@
 #' }
 #' @keywords internal
 return_ladder <- function(match_results_df = NA, season_round = NA, season = NA) {
-  lifecycle::deprecate_warn(
+  lifecycle::deprecate_stop(
     "1.0.0",
     "return_ladder()",
     "fetch_ladder_afltables()"

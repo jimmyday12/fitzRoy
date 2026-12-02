@@ -109,37 +109,11 @@ test_that("fetch_results works", {
   })
 })
 
-test_that("old results functions returns deprecated warning", {
-  skip_if_footywire_unreachable()
-
-  footywire_resilient({
-
-    expect_warning(get_match_results(), regexp = "deprecated")
-    expect_warning(get_footywire_match_results(2020, 1), regexp = "deprecated")
-  })
-})
-
-
-## Legacy Tests - remove eventually -----------------
-
-test_that("get_match_results works", {
-  testthat::skip_if_offline()
-  testthat::skip_on_cran()
-
-  expect_warning(dat <- get_match_results())
-  expect_type(dat, "list")
-})
-
-
-test_that("get_footywire_stats works", {
-  skip_if_footywire_unreachable()
-
-  footywire_resilient({
-
-    expect_warning(results <- get_footywire_match_results(2020, 2))
-    expect_s3_class(results, "data.frame")
-    expect_error(suppressWarnings(get_footywire_match_results("a")))
-  })
+test_that("old results functions are defunct", {
+  expect_error(get_match_results(), class = "defunctError")
+  expect_error(get_footywire_match_results(2020, 1), class = "defunctError")
+  expect_error(get_footywire_match_results("a"), class = "defunctError")
+  expect_error(get_footywire_match_ids(2020), class = "defunctError")
 })
 
 test_that("fetch_results works for non-AFL leagues", {

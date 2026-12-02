@@ -84,7 +84,6 @@ reference:
     - '`get_afl_fixture`'
     - '`get_squiggle_data`'
     - '`get_footywire_match_results`'
-    - '`get_score_progression_raw`'
     - '`get_aflw_detailed_data`'
     - '`get_aflw_detailed_match_data`'
     - '`get_aflw_match_data`'

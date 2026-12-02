@@ -4,7 +4,10 @@
 \alias{fetch_supercoach_scores}
 \title{Fetch Supercoach Scores}
 \usage{
-fetch_supercoach_scores(year = as.numeric(format(Sys.Date(), "\%Y")), rounds = 1:30)
+fetch_supercoach_scores(
+  year = as.numeric(format(Sys.Date(), "\%Y")),
+  rounds = 1:30
+)
 }
 \arguments{
 \item{year}{Integer. AFL season year. Defaults to the current year.}

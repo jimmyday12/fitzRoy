@@ -187,3 +187,9 @@ test_that("fetch_player_stats works for non-AFL leagues", {
     expect_warning() %>%
     suppressWarnings()
 })
+
+test_that("old player stats functions are defunct", {
+  expect_error(get_afltables_stats(), class = "defunctError")
+  expect_error(get_fryzigg_stats(), class = "defunctError")
+  expect_error(get_aflw_player_stats(), class = "defunctError")
+})
