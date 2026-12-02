@@ -225,8 +225,6 @@ years.
   service.
 - [`get_footywire_match_results()`](https://jimmyday12.github.io/fitzRoy/reference/get_footywire_match_results.md)
   **\[deprecated\]** : Get footywire Match Results
-- [`get_score_progression_raw()`](https://jimmyday12.github.io/fitzRoy/reference/get_score_progression_raw.md)
-  **\[deprecated\]** : Get raw score progression data
 - [`get_aflw_detailed_data()`](https://jimmyday12.github.io/fitzRoy/reference/get_aflw_detailed_data.md)
   : Get detailed AFLW data
 - [`get_aflw_detailed_match_data()`](https://jimmyday12.github.io/fitzRoy/reference/get_aflw_detailed_match_data.md)

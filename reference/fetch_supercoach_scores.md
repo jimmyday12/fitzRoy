@@ -5,7 +5,10 @@ Fetch Supercoach Scores
 ## Usage
 
 ``` r
-fetch_supercoach_scores(year = as.numeric(format(Sys.Date(), "%Y")), rounds = 1:30)
+fetch_supercoach_scores(
+  year = as.numeric(format(Sys.Date(), "%Y")),
+  rounds = 1:30
+)
 ```
 
 ## Arguments

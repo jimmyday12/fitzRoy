@@ -2,6 +2,37 @@
 
 ## fitzRoy (development version)
 
+### Breaking changes
+
+- The 15 internal functions deprecated in 1.0.0 have advanced from
+  [`lifecycle::deprecate_warn()`](https://lifecycle.r-lib.org/reference/deprecate_soft.html)
+  to
+  [`lifecycle::deprecate_stop()`](https://lifecycle.r-lib.org/reference/deprecate_soft.html)
+  and now error with a pointer to their replacement instead of warning
+  ([\#291](https://github.com/jimmyday12/fitzRoy/issues/291)):
+  [`get_match_results()`](https://jimmyday12.github.io/fitzRoy/reference/get_match_results.md),
+  [`get_afltables_stats()`](https://jimmyday12.github.io/fitzRoy/reference/get_afltables_stats.md),
+  [`get_footywire_stats()`](https://jimmyday12.github.io/fitzRoy/reference/get_footywire_stats.md),
+  [`update_footywire_stats()`](https://jimmyday12.github.io/fitzRoy/reference/update_footywire_stats.md),
+  [`get_fixture()`](https://jimmyday12.github.io/fitzRoy/reference/get_fixture.md),
+  [`get_footywire_betting_odds()`](https://jimmyday12.github.io/fitzRoy/reference/get_footywire_betting_odds.md),
+  [`get_footywire_match_results()`](https://jimmyday12.github.io/fitzRoy/reference/get_footywire_match_results.md),
+  [`get_footywire_match_ids()`](https://jimmyday12.github.io/fitzRoy/reference/get_footywire_match_ids.md),
+  [`get_fryzigg_stats()`](https://jimmyday12.github.io/fitzRoy/reference/get_fryzigg_stats.md),
+  [`get_aflw_player_stats()`](https://jimmyday12.github.io/fitzRoy/reference/get_aflw_player_stats.md),
+  [`get_afl_fixture()`](https://jimmyday12.github.io/fitzRoy/reference/get_afl_fixture.md),
+  [`return_ladder()`](https://jimmyday12.github.io/fitzRoy/reference/return_ladder.md),
+  [`get_squiggle_data()`](https://jimmyday12.github.io/fitzRoy/reference/get_squiggle_data.md),
+  [`get_aflw_cookie()`](https://jimmyday12.github.io/fitzRoy/reference/get_aflw_cookie.md)
+  and
+  [`get_aflw_match_data()`](https://jimmyday12.github.io/fitzRoy/reference/get_aflw_match_data.md).
+  None are exported, so this only affects code calling them through
+  `fitzRoy:::`.
+- Removed `get_score_progression_raw()`, which has been defunct
+  (`deprecate_stop()`) since 1.0.0.
+
+### Other changes
+
 - [`fetch_player_details_afl()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_player_details.md)
   (and `fetch_player_details(source = "AFL")`) now returns players
   during Sir Doug Nicholls Round
@@ -45,10 +76,9 @@
 
 - The Squiggle tests for
   [`fetch_results_squiggle()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_results.md),
-  [`fetch_fixture_squiggle()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_fixture.md),
-  [`fetch_squiggle_data()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_squiggle_data.md)
+  [`fetch_fixture_squiggle()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_fixture.md)
   and
-  [`get_squiggle_data()`](https://jimmyday12.github.io/fitzRoy/reference/get_squiggle_data.md)
+  [`fetch_squiggle_data()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_squiggle_data.md)
   now skip instead of failing when api.squiggle.com.au refuses a CI
   runner’s request (e.g. `HTTP 403 Forbidden`), as the
   [`fetch_ladder_squiggle()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_ladder.md)
