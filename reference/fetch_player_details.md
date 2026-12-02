@@ -12,8 +12,10 @@ data from the AFL website, AFL Tables and Footywire respectively.
 
 The function will typically be used to return the current team lists.
 For historical data, you can use `current = FALSE`. This will return all
-historical data for AFL.com and Footywire data. AFLTables data will
-always return historical data.
+historical data for AFL.com and Footywire data. For AFL.com, historical
+data covers every season from 2012 up to and including `season` (the
+latest season if `season` is not supplied). AFLTables data will always
+return historical data.
 
 ## Usage
 

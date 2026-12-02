@@ -7,6 +7,8 @@ fetch_player_details_afl(), fetch_player_details_afltables() and fetch_player_de
 can be called directly and return data from the AFL website, AFL Tables and Footywire respectively.
 The function will typically be used to return the current team lists. For historical data, you can use
 current = FALSE. This will return all historical data for AFL.com and Footywire data.
+For AFL.com, historical data covers every season from 2012 up to and including season
+(the latest season if season is not supplied).
 AFLTables data will always return historical data."><meta property="og:description" content="fetch_player_details returns player details such as date of birth, debut
 and other details. The exact details that are returned will depend on which
 source is provided.
@@ -15,6 +17,8 @@ fetch_player_details_afl(), fetch_player_details_afltables() and fetch_player_de
 can be called directly and return data from the AFL website, AFL Tables and Footywire respectively.
 The function will typically be used to return the current team lists. For historical data, you can use
 current = FALSE. This will return all historical data for AFL.com and Footywire data.
+For AFL.com, historical data covers every season from 2012 up to and including season
+(the latest season if season is not supplied).
 AFLTables data will always return historical data."><!-- Global site tag (gtag.js) - Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=UA-77406420-2"></script><script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -29,7 +33,7 @@ AFLTables data will always return historical data."><!-- Global site tag (gtag.j
 
     <a class="navbar-brand me-2" href="../index.html">fitzRoy</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.8.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -95,6 +99,8 @@ source is provided.</p>
 can be called directly and return data from the AFL website, AFL Tables and Footywire respectively.</p>
 <p>The function will typically be used to return the current team lists. For historical data, you can use
 <code>current = FALSE</code>. This will return all historical data for AFL.com and Footywire data.
+For AFL.com, historical data covers every season from 2012 up to and including <code>season</code>
+(the latest season if <code>season</code> is not supplied).
 AFLTables data will always return historical data.</p>
     </div>
 
