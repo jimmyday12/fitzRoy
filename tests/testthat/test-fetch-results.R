@@ -49,23 +49,24 @@ test_that("fetch_results_footywire works for various inputs", {
 })
 
 test_that("fetch_results_afltables works for various inputs", {
-  testthat::skip_if_offline()
-  testthat::skip_on_cran()
+  skip_if_afltables_unreachable()
 
-  # TODO fix warnings
-  df <- fetch_results_afltables(1897:2021)
-  expect_false(anyNA(df$Home.Points))
-  # test normal function
-  expect_s3_class(fetch_results_afltables(2020, round = 1), "tbl")
+  afltables_resilient({
+    # TODO fix warnings
+    df <- fetch_results_afltables(1897:2021)
+    expect_false(anyNA(df$Home.Points))
+    # test normal function
+    expect_s3_class(fetch_results_afltables(2020, round = 1), "tbl")
 
-  # change year
-  expect_s3_class(fetch_results_afltables(2018, round = 1), "tbl")
+    # change year
+    expect_s3_class(fetch_results_afltables(2018, round = 1), "tbl")
 
-  # change round number
-  expect_s3_class(fetch_results_afltables(2020, round = 10), "tbl")
-  
-  # check round 25 works
-  expect_gt(nrow(fetch_results_afltables(2024, round = 25)), 0)
+    # change round number
+    expect_s3_class(fetch_results_afltables(2020, round = 10), "tbl")
+
+    # check round 25 works
+    expect_gt(nrow(fetch_results_afltables(2024, round = 25)), 0)
+  })
 })
 
 test_that("fetch_results_squiggle returns data frame with required variables", {

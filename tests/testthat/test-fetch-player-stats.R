@@ -29,38 +29,39 @@ latest_afltables_season <- function() {
 
 
 test_that("fetch_player_stats_afltables works for various inputs", {
-  testthat::skip_if_offline()
-  testthat::skip_on_cran()
+  skip_if_afltables_unreachable()
 
-  seas <- latest_afltables_season()
+  afltables_resilient({
+    seas <- latest_afltables_season()
 
-  # test normal function
-  dat <- fetch_player_stats_afltables(seas)
-  expect_s3_class(dat, "tbl")
-  expect_lte(min(dat$Season), Sys.Date() %>% format("%Y") %>% as.numeric())
-  expect_gte(max(dat$Season), Sys.Date() %>% format("%Y") %>% as.numeric() - 1)
+    # test normal function
+    dat <- fetch_player_stats_afltables(seas)
+    expect_s3_class(dat, "tbl")
+    expect_lte(min(dat$Season), Sys.Date() %>% format("%Y") %>% as.numeric())
+    expect_gte(max(dat$Season), Sys.Date() %>% format("%Y") %>% as.numeric() - 1)
 
-  # change year
-  dat_round1 <- fetch_player_stats_afltables(season = 2020, round_number = 1)
-  expect_s3_class(dat_round1, "tbl")
-  expect_equal(max(dat_round1$Season), 2020)
-  expect_equal(min(dat_round1$Season), 2020)
+    # change year
+    dat_round1 <- fetch_player_stats_afltables(season = 2020, round_number = 1)
+    expect_s3_class(dat_round1, "tbl")
+    expect_equal(max(dat_round1$Season), 2020)
+    expect_equal(min(dat_round1$Season), 2020)
 
-  # change round number - doesn't do anything
-  dat_round2 <- fetch_player_stats_afltables(season = 2020, round_number = 2)
-  expect_equal(dat_round1, dat_round2)
+    # change round number - doesn't do anything
+    dat_round2 <- fetch_player_stats_afltables(season = 2020, round_number = 2)
+    expect_equal(dat_round1, dat_round2)
 
-  # Test Brownlow using previous season to ensure votes exist
-  previous_season <- seas - 1
-  previous_data <- fetch_player_stats_afltables(season = previous_season)
-  # Remove finals games as no Brownlow Votes for finals
-  previous_data <- previous_data %>%
-    dplyr::filter(!stringr::str_detect(Round, "F"))
-  expect_equal(sum(is.na(previous_data$Brownlow.Votes)), 0)
+    # Test Brownlow using previous season to ensure votes exist
+    previous_season <- seas - 1
+    previous_data <- fetch_player_stats_afltables(season = previous_season)
+    # Remove finals games as no Brownlow Votes for finals
+    previous_data <- previous_data %>%
+      dplyr::filter(!stringr::str_detect(Round, "F"))
+    expect_equal(sum(is.na(previous_data$Brownlow.Votes)), 0)
 
-  # Test debutants aren't getting ID of 0
-  zero_id <- dat %>% dplyr::filter(ID == 0)
-  expect_equal(nrow(zero_id), 0)
+    # Test debutants aren't getting ID of 0
+    zero_id <- dat %>% dplyr::filter(ID == 0)
+    expect_equal(nrow(zero_id), 0)
+  })
 })
 
 test_that("fetch_player_stats_footywire works for various inputs", {
@@ -146,15 +147,16 @@ test_that("fetch_player_stats works", {
 
 
 test_that("fetch_player_stats_afltables returns expected column names and types", {
-  testthat::skip_if_offline()
-  testthat::skip_on_cran()
+  skip_if_afltables_unreachable()
 
-  dat <- fetch_player_stats_afltables(season = 2020)
-  col_names <- names(dat)
-  col_classes <- vapply(dat, function(x) class(x)[[1L]], character(1L))
+  afltables_resilient({
+    dat <- fetch_player_stats_afltables(season = 2020)
+    col_names <- names(dat)
+    col_classes <- vapply(dat, function(x) class(x)[[1L]], character(1L))
 
-  expect_snapshot(col_names)
-  expect_snapshot(col_classes)
+    expect_snapshot(col_names)
+    expect_snapshot(col_classes)
+  })
 })
 
 test_that("fetch_player_stats_footywire returns expected column names and types", {
