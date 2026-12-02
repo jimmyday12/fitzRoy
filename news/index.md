@@ -2,6 +2,34 @@
 
 ## fitzRoy (development version)
 
+- [`fetch_player_details_afl()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_player_details.md)
+  (and `fetch_player_details(source = "AFL")`) now returns players
+  during Sir Doug Nicholls Round
+  ([\#261](https://github.com/jimmyday12/fitzRoy/issues/261),
+  [\#262](https://github.com/jimmyday12/fitzRoy/issues/262)). For that
+  round the AFL API returns Indigenous team names and abbreviations
+  (e.g. “Kuwarna”/`KUW` for Adelaide, “Narrm”/`NAR` for Melbourne), so
+  looking a team up by its display name or abbreviation matched nothing,
+  gave a `no non-missing arguments to min; returning Inf` warning, and
+  returned 0 rows. Teams are now resolved against the API’s stable club
+  fields (`club.providerId`, `club.name`, `club.nickname`,
+  `club.abbreviation`) and the team-name aliases, so “Adelaide”,
+  “Adelaide Crows”, “Crows”, “ADEL” and “Kuwarna” all resolve to the
+  same team whichever names the API is returning, with or without
+  `official_teams = TRUE`. Matching is case-insensitive.
+
+- The internal `find_team_id()` now errors with a message naming the
+  team and the valid options when a team cannot be matched, instead of
+  returning `Inf`. This was also behind the report in
+  [\#295](https://github.com/jimmyday12/fitzRoy/issues/295) that
+  `fetch_player_details(team = "Essendon", current = TRUE)` returned 0
+  rows.
+
+- `fetch_player_details_afl(comp = "AFLW", team = ...)` now requests the
+  AFLW team. Without `official_teams = TRUE` it used the hard-coded AFLM
+  team ids, which are different from the AFLW ones, so it returned no
+  players.
+
 - Functions that had a hard-coded season as their default now default to
   the current year, so they keep returning current data from 2027 on:
   [`fetch_outofcontract()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_outofcontract.md)
@@ -14,6 +42,7 @@
   (was 2025) and
   [`fetch_team_stats_vflstats()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_team_stats_vflstats.md)
   (was 2025).
+
 - The Squiggle tests for
   [`fetch_results_squiggle()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_results.md),
   [`fetch_fixture_squiggle()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_fixture.md),
@@ -24,6 +53,7 @@
   runner’s request (e.g. `HTTP 403 Forbidden`), as the
   [`fetch_ladder_squiggle()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_ladder.md)
   test already did. Assertion failures still fail the build.
+
 - Fixed `fetch_player_details(current = FALSE, source = "AFL")` and
   `fetch_player_details_afl(current = FALSE)`, which errored with
   `` `season` must be size N or 1, not M `` for every call
