@@ -1,101 +1,91 @@
-# fitzRoy (development version)
+# fitzRoy 1.9.0
 
 ## Breaking changes
 
-* The 15 internal functions deprecated in 1.0.0 have advanced from
-  `lifecycle::deprecate_warn()` to `lifecycle::deprecate_stop()` and now error
-  with a pointer to their replacement instead of warning
+* The 15 internal functions deprecated in fitzRoy 1.0.0 now error with a pointer
+  to their replacement, instead of warning
   ([#291](https://github.com/jimmyday12/fitzRoy/issues/291)): `get_match_results()`,
   `get_afltables_stats()`, `get_footywire_stats()`, `update_footywire_stats()`,
   `get_fixture()`, `get_footywire_betting_odds()`, `get_footywire_match_results()`,
   `get_footywire_match_ids()`, `get_fryzigg_stats()`, `get_aflw_player_stats()`,
   `get_afl_fixture()`, `return_ladder()`, `get_squiggle_data()`,
   `get_aflw_cookie()` and `get_aflw_match_data()`. None are exported, so this
-  only affects code calling them through `fitzRoy:::`.
-* Removed `get_score_progression_raw()`, which has been defunct
-  (`deprecate_stop()`) since 1.0.0.
+  only affects code that calls them through `fitzRoy:::`.
 
-## Other changes
+* `get_score_progression_raw()` has been removed. It has been defunct since
+  fitzRoy 1.0.0.
+
+## Minor improvements
 
 * `fetch_player_stats_footywire()` (and `fetch_player_stats(source = "footywire")`)
-  now uses `round_number` instead of ignoring it
-  ([#252](https://github.com/jimmyday12/fitzRoy/issues/252)). It reads the
-  season's match list from footywire, keeps only matches in the requested
-  round(s) and downloads just those, rather than the whole season.
-  `round_number` takes round numbers as footywire shows them ("Round 0" is `0`, finals
-  follow on from the last home-and-away round), several rounds (e.g. `1:3`) or
-  a round name such as `"Grand Final"`. `check_existing = TRUE` still returns
-  matches already cached on fitzRoy_data and only scrapes the ones missing from
-  the round. A round with no completed matches gives a warning and an empty
-  tibble.
-* `fetch_betting_odds_footywire()` now gives one clear warning when asked for
-  seasons after 2020, explaining that footywire stopped publishing betting odds
-  after the 2020 season and that data is only available from 2010 to 2020
-  ([#157](https://github.com/jimmyday12/fitzRoy/issues/157)). This replaces the
-  per-season "Skipping 2021, because it doesn't have any data" warnings, and
-  requesting only post-2020 seasons no longer quietly returns 2020 data. It
-  returns `NULL` when no requested season has data (previously `NA` in some
-  cases). The data availability is documented in `?fetch_betting_odds_footywire`.
-* `fetch_player_stats_afltables()` no longer returns `ID = NA` for players
-  missing from the cached ID table in fitzRoy_data
-  ([#286](https://github.com/jimmyday12/fitzRoy/issues/286)). Those IDs are
-  now looked up from the player's afltables page. This covers debutants since
-  the cache was last updated (it froze for most of 2026 while the weekly
-  fitzRoy_data scraper was failing) and players whose afltables page has been
-  renamed (e.g. `Charlie_Cameron.html` became `Charlie_Cameron3.html`).
+  now respects `round_number`, which was previously ignored
+  ([#252](https://github.com/jimmyday12/fitzRoy/issues/252)). Only matches in
+  the requested round(s) are downloaded, rather than the whole season.
+  `round_number` takes rounds as footywire numbers them ("Round 0" is `0`, and
+  finals follow on from the last home-and-away round), several rounds (e.g.
+  `1:3`), or a round name such as `"Grand Final"`. `check_existing = TRUE` still
+  uses matches already cached in fitzRoy_data and only scrapes the missing
+  ones. A round with no completed matches gives a warning and an empty tibble.
+
+* `fetch_betting_odds_footywire()` now gives a single clear warning when asked
+  for seasons after 2020, as footywire only publishes betting odds for 2010 to
+  2020 ([#157](https://github.com/jimmyday12/fitzRoy/issues/157)). This replaces
+  the per-season "Skipping 2021..." warnings, and asking only for post-2020
+  seasons no longer quietly returns 2020 data. It returns `NULL` when no
+  requested season has data (previously `NA` in some cases).
+
+* Functions with a hard-coded default season now default to the current year,
+  so they keep returning current data from 2027 on: `fetch_outofcontract()` /
+  `fetch_outofcontract_footywire()` (was 2026), `fetch_supercoach_scores()` /
+  `fetch_fantasy_scores()` (was 2025) and `fetch_team_stats_vflstats()`
+  (was 2025).
+
+* The internal `find_team_id()` now errors with a message naming the team and
+  the valid options when a team can't be matched, instead of returning `Inf`
+  and silently giving 0 rows
+  ([#295](https://github.com/jimmyday12/fitzRoy/issues/295)).
+
+## Bug fixes
+
+* `fetch_player_details(current = FALSE, source = "AFL")` and
+  `fetch_player_details_afl(current = FALSE)` no longer error with
+  `` `season` must be size N or 1, not M ``
+  ([#295](https://github.com/jimmyday12/fitzRoy/issues/295)). Each historical
+  season is now fetched separately and the results combined. Historical data
+  covers every season from 2012 up to and including `season` (the latest season
+  when `season` is not supplied), so `season = 2014, current = FALSE` returns
+  the 2012-2014 lists. A season with no data on AFL.com.au is skipped with a
+  warning rather than failing the whole request.
+
 * `fetch_player_details_afl()` (and `fetch_player_details(source = "AFL")`) now
   returns players during Sir Doug Nicholls Round
   ([#261](https://github.com/jimmyday12/fitzRoy/issues/261),
-  [#262](https://github.com/jimmyday12/fitzRoy/issues/262)). For that round the
-  AFL API returns Indigenous team names and abbreviations (e.g. "Kuwarna"/`KUW`
-  for Adelaide, "Narrm"/`NAR` for Melbourne), so looking a team up by its
-  display name or abbreviation matched nothing, gave a
-  `no non-missing arguments to min; returning Inf` warning, and returned 0 rows.
-  Teams are now resolved against the API's stable club fields
-  (`club.providerId`, `club.name`, `club.nickname`, `club.abbreviation`) and the
-  team-name aliases, so "Adelaide", "Adelaide Crows", "Crows", "ADEL" and
-  "Kuwarna" all resolve to the same team whichever names the API is returning,
-  with or without `official_teams = TRUE`. Matching is case-insensitive.
-* The internal `find_team_id()` now errors with a message naming the team and
-  the valid options when a team cannot be matched, instead of returning `Inf`.
-  This was also behind the report in
-  [#295](https://github.com/jimmyday12/fitzRoy/issues/295) that
-  `fetch_player_details(team = "Essendon", current = TRUE)` returned 0 rows.
-* `fetch_player_details_afl(comp = "AFLW", team = ...)` now requests the AFLW
-  team. Without `official_teams = TRUE` it used the hard-coded AFLM team ids,
-  which are different from the AFLW ones, so it returned no players.
-* Functions that had a hard-coded season as their default now default to the
-  current year, so they keep returning current data from 2027 on:
-  `fetch_outofcontract()` / `fetch_outofcontract_footywire()` (was 2026),
-  `fetch_supercoach_scores()` / `fetch_fantasy_scores()` (was 2025) and
-  `fetch_team_stats_vflstats()` (was 2025).
-* The Squiggle tests for `fetch_results_squiggle()`, `fetch_fixture_squiggle()`
-  and `fetch_squiggle_data()` now skip instead of failing
-  when api.squiggle.com.au refuses a CI runner's request (e.g. `HTTP 403
-  Forbidden`), as the `fetch_ladder_squiggle()` test already did. Assertion
-  failures still fail the build.
-* The afltables tests for `fetch_results_afltables()`,
-  `fetch_team_stats(source = "afltables")`, `fetch_player_details_afltables()`
-  and `fetch_player_stats_afltables()` now skip instead of failing when
-  afltables.com is unreachable from a CI runner (e.g. `Connection timed out`),
-  as the `fetch_ladder_afltables()` test already did
-  ([#303](https://github.com/jimmyday12/fitzRoy/issues/303)). Previously they
-  were guarded only by `skip_if_offline()`, which checks r-project.org rather
-  than afltables.com. Assertion failures still fail the build.
-* Fixed `fetch_player_details(current = FALSE, source = "AFL")` and
-  `fetch_player_details_afl(current = FALSE)`, which errored with
-  `` `season` must be size N or 1, not M `` for every call
-  ([#295](https://github.com/jimmyday12/fitzRoy/issues/295)). The vector of
-  historical seasons was passed whole to the season-id lookup and to each squad
-  request; each season is now looked up and fetched with its own
-  `compSeasonId` and the results are bound together. Historical data covers
-  every season from 2012 up to and including `season` (the latest season when
-  `season` is not supplied), so `season = 2014, current = FALSE` returns the
-  2012-2014 lists. In fitzRoy 1.5.0 `fetch_player_details()` had no `season`
-  argument, so a supplied `season` was silently ignored and the call returned
-  2012 to the current year; that remains the result when `season` is omitted.
-  A season with no data on AFL.com.au is now skipped with a warning rather than
-  failing the whole request.
+  [#262](https://github.com/jimmyday12/fitzRoy/issues/262)). During that round
+  the AFL API returns Indigenous team names (e.g. "Kuwarna"/`KUW` for Adelaide),
+  so team lookups matched nothing and returned 0 rows. Teams are now matched on
+  the API's stable club fields, so the usual team names (e.g. "Adelaide") work
+  whatever names the API is returning. With
+  `fetch_player_details_afl(official_teams = TRUE)`, the team can also be given
+  as a club name, nickname, abbreviation or Indigenous name ("Adelaide Crows",
+  "Crows", "ADEL", "Kuwarna"), case-insensitively.
+
+* `fetch_player_details_afl(comp = "AFLW", team = ...)` now returns AFLW
+  players. Without `official_teams = TRUE` it used the AFLM team ids, which
+  differ from the AFLW ones, and returned no players.
+
+* `fetch_player_stats_afltables()` no longer returns `ID = NA` for players
+  missing from the cached player ID table
+  ([#286](https://github.com/jimmyday12/fitzRoy/issues/286)). Their IDs are now
+  looked up from the player's afltables page. This covers recent debutants and
+  players whose afltables page has been renamed (e.g. `Charlie_Cameron.html`
+  became `Charlie_Cameron3.html`).
+
+## Testing
+
+* Tests that hit api.squiggle.com.au or afltables.com now skip, rather than
+  fail, when the site refuses or times out a CI runner's request
+  ([#303](https://github.com/jimmyday12/fitzRoy/issues/303)). Assertion failures
+  still fail the build.
 
 # fitzRoy 1.8.0
 
