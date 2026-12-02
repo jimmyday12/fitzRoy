@@ -67,6 +67,8 @@ can be called directly and return data from the AFL website, AFL Tables and Foot
 
 The function will typically be used to return the current team lists. For historical data, you can use
 \code{current = FALSE}. This will return all historical data for AFL.com and Footywire data.
+For AFL.com, historical data covers every season from 2012 up to and including \code{season}
+(the latest season if \code{season} is not supplied).
 AFLTables data will always return historical data.
 }
 \examples{
