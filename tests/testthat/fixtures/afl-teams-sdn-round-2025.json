@@ -1,0 +1,247 @@
+{
+  "meta": {
+    "code": 200,
+    "pagination": {
+      "page": 0,
+      "numPages": 1,
+      "pageSize": 18,
+      "numEntries": 18
+    }
+  },
+  "teams": [
+    {
+      "id": 1,
+      "abbreviation": "KUW",
+      "name": "Kuwarna",
+      "teamType": "MEN",
+      "club": {
+        "id": 3,
+        "providerId": "CD_O1",
+        "name": "Adelaide Crows",
+        "abbreviation": "Crows",
+        "nickname": "Crows"
+      }
+    },
+    {
+      "id": 2,
+      "abbreviation": "BL",
+      "name": "Brisbane Lions",
+      "teamType": "MEN",
+      "club": {
+        "id": 13,
+        "providerId": "CD_O3",
+        "name": "Brisbane Lions",
+        "abbreviation": "Lions",
+        "nickname": "Lions"
+      }
+    },
+    {
+      "id": 3,
+      "abbreviation": "COLL",
+      "name": "Collingwood",
+      "teamType": "MEN",
+      "club": {
+        "id": 12,
+        "providerId": "CD_O6",
+        "name": "Collingwood",
+        "abbreviation": "Magpies",
+        "nickname": "Magpies"
+      }
+    },
+    {
+      "id": 4,
+      "abbreviation": "GCFC",
+      "name": "Gold Coast SUNS",
+      "teamType": "MEN",
+      "club": {
+        "id": 9,
+        "providerId": "CD_O14",
+        "name": "Gold Coast SUNS",
+        "abbreviation": "SUNS",
+        "nickname": "SUNS"
+      }
+    },
+    {
+      "id": 5,
+      "abbreviation": "CARL",
+      "name": "Carlton",
+      "teamType": "MEN",
+      "club": {
+        "id": 1,
+        "providerId": "CD_O5",
+        "name": "Carlton",
+        "abbreviation": "Blues",
+        "nickname": "Blues"
+      }
+    },
+    {
+      "id": 6,
+      "abbreviation": "NMFC",
+      "name": "North Melbourne",
+      "teamType": "MEN",
+      "club": {
+        "id": 20,
+        "providerId": "CD_O20",
+        "name": "North Melbourne",
+        "abbreviation": "Kangaroos",
+        "nickname": "Kangaroos"
+      }
+    },
+    {
+      "id": 7,
+      "abbreviation": "YAR",
+      "name": "Yartapuulti",
+      "teamType": "MEN",
+      "club": {
+        "id": 19,
+        "providerId": "CD_O24",
+        "name": "Port Adelaide",
+        "abbreviation": "Power",
+        "nickname": "Power"
+      }
+    },
+    {
+      "id": 8,
+      "abbreviation": "WB",
+      "name": "Western Bulldogs",
+      "teamType": "MEN",
+      "club": {
+        "id": 25,
+        "providerId": "CD_O31",
+        "name": "Western Bulldogs",
+        "abbreviation": "Bulldogs",
+        "nickname": "Bulldogs"
+      }
+    },
+    {
+      "id": 9,
+      "abbreviation": "HAW",
+      "name": "Hawthorn",
+      "teamType": "MEN",
+      "club": {
+        "id": 16,
+        "providerId": "CD_O17",
+        "name": "Hawthorn",
+        "abbreviation": "Hawks",
+        "nickname": "Hawks"
+      }
+    },
+    {
+      "id": 10,
+      "abbreviation": "GEEL",
+      "name": "Geelong Cats",
+      "teamType": "MEN",
+      "club": {
+        "id": 15,
+        "providerId": "CD_O11",
+        "name": "Geelong Cats",
+        "abbreviation": "Cats",
+        "nickname": "Cats"
+      }
+    },
+    {
+      "id": 11,
+      "abbreviation": "EUR",
+      "name": "Euro-Yroke",
+      "teamType": "MEN",
+      "club": {
+        "id": 21,
+        "providerId": "CD_O27",
+        "name": "St Kilda",
+        "abbreviation": "Saints",
+        "nickname": "Saints"
+      }
+    },
+    {
+      "id": 12,
+      "abbreviation": "ESS",
+      "name": "Essendon",
+      "teamType": "MEN",
+      "club": {
+        "id": 10,
+        "providerId": "CD_O9",
+        "name": "Essendon",
+        "abbreviation": "Bombers",
+        "nickname": "Bombers"
+      }
+    },
+    {
+      "id": 13,
+      "abbreviation": "SYD",
+      "name": "Sydney Swans",
+      "teamType": "MEN",
+      "club": {
+        "id": 24,
+        "providerId": "CD_O28",
+        "name": "Sydney Swans",
+        "abbreviation": "Swans",
+        "nickname": "Swans"
+      }
+    },
+    {
+      "id": 14,
+      "abbreviation": "WAL",
+      "name": "Walyalup",
+      "teamType": "MEN",
+      "club": {
+        "id": 6,
+        "providerId": "CD_O10",
+        "name": "Fremantle",
+        "abbreviation": "Dockers",
+        "nickname": "Dockers"
+      }
+    },
+    {
+      "id": 15,
+      "abbreviation": "GWS",
+      "name": "GWS GIANTS",
+      "teamType": "MEN",
+      "club": {
+        "id": 5,
+        "providerId": "CD_O16",
+        "name": "GWS GIANTS",
+        "abbreviation": "GIANTS",
+        "nickname": "GIANTS"
+      }
+    },
+    {
+      "id": 16,
+      "abbreviation": "RICH",
+      "name": "Richmond",
+      "teamType": "MEN",
+      "club": {
+        "id": 22,
+        "providerId": "CD_O25",
+        "name": "Richmond",
+        "abbreviation": "Tigers",
+        "nickname": "Tigers"
+      }
+    },
+    {
+      "id": 17,
+      "abbreviation": "NAR",
+      "name": "Narrm",
+      "teamType": "MEN",
+      "club": {
+        "id": 14,
+        "providerId": "CD_O18",
+        "name": "Melbourne",
+        "abbreviation": "Demons",
+        "nickname": "Demons"
+      }
+    },
+    {
+      "id": 18,
+      "abbreviation": "WAA",
+      "name": "Wallitj Marawar",
+      "teamType": "MEN",
+      "club": {
+        "id": 23,
+        "providerId": "CD_O30",
+        "name": "West Coast Eagles",
+        "abbreviation": "Eagles",
+        "nickname": "Eagles"
+      }
+    }
+  ]
+}

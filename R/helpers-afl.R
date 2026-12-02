@@ -66,23 +66,136 @@ fetch_teams_afl <- function(comp) {
 
 #' Find Team ID
 #'
-#' Returns the ID for the team
+#' Returns the AFL API ID for a team in `comp`.
 #'
-#' @param team Afl team name
+#' `team` is resolved with [match_team_afl()], so it can be the API team name or
+#' abbreviation, the club name, abbreviation, nickname or provider ID, or any
+#' alias in [create_team_mapping()]. This keeps working when the API swaps team
+#' names for Indigenous names during Sir Doug Nicholls Round.
+#'
+#' @param team AFL team name (or any identifier accepted by `match_team_afl()`).
+#'   If `NULL`, the full teams data frame for `comp` is returned.
 #' @param comp "AFLM" or "AFLW"
 #' @keywords internal
 #' @noRd
-find_team_id <- function(team_abr, comp = "AFLM") {
+find_team_id <- function(team, comp = "AFLM") {
   check_comp(comp)
 
   df <- fetch_teams_afl(comp)
 
-  if (is.null(team_abr)) {
+  if (is.null(team)) {
     return(df)
   }
 
-  ids <- df$id[df$abbreviation == team_abr]
-  min(ids, na.rm = TRUE)
+  vapply(team, function(x) {
+    idx <- match_team_afl(x, df)
+    if (length(idx) == 0) {
+      cli::cli_abort(c(
+        "Could not find an AFL API team matching {.val {x}} for the {.val {comp}} comp.",
+        "i" = "Valid teams are: {.val {sort(unique(df$club.name))}}.",
+        "i" = "Run {.code fitzRoy:::fetch_teams_afl(\"{comp}\")} to see the teams the API returns."
+      ))
+    }
+    as.numeric(min(df$id[idx]))
+  }, numeric(1), USE.NAMES = FALSE)
+}
+
+#' Stable AFL API club identifiers
+#'
+#' The AFL API's team `name` and `abbreviation` change during Sir Doug Nicholls
+#' Round (e.g. Adelaide becomes "Kuwarna"/"KUW"). The club provider ID does not,
+#' and is shared by a club's men's and women's teams. `abbreviation` is the
+#' team abbreviation the API uses the rest of the year.
+#'
+#' @keywords internal
+#' @noRd
+afl_club_ids <- function() {
+  data.frame(
+    team = c(
+      "Adelaide", "Brisbane Lions", "Carlton", "Collingwood", "Essendon",
+      "Fremantle", "Geelong", "Gold Coast", "GWS", "Hawthorn", "Melbourne",
+      "North Melbourne", "Port Adelaide", "Richmond", "St Kilda", "Sydney",
+      "West Coast", "Western Bulldogs"
+    ),
+    abbreviation = c(
+      "ADEL", "BL", "CARL", "COLL", "ESS", "FRE", "GEEL", "GCFC", "GWS", "HAW",
+      "MELB", "NMFC", "PORT", "RICH", "STK", "SYD", "WCE", "WB"
+    ),
+    providerId = c(
+      "CD_O1", "CD_O3", "CD_O5", "CD_O6", "CD_O9", "CD_O10", "CD_O11", "CD_O14",
+      "CD_O16", "CD_O17", "CD_O18", "CD_O20", "CD_O24", "CD_O25", "CD_O27",
+      "CD_O28", "CD_O30", "CD_O31"
+    ),
+    stringsAsFactors = FALSE
+  )
+}
+
+#' Match a team against the AFL API teams data
+#'
+#' Matching is case-insensitive and tries, in order:
+#' 1. the API's team and club fields (`name`, `abbreviation`, `club.name`,
+#'    `club.nickname`, `club.abbreviation`, `club.providerId`);
+#' 2. the stable club provider ID (see `afl_club_ids()`) of the club the input
+#'    names, either directly, by its usual abbreviation (e.g. "ADEL" during Sir
+#'    Doug Nicholls Round), or through an alias in [create_team_mapping()];
+#' 3. the other aliases of the input in [create_team_mapping()] against the
+#'    API's team and club fields.
+#'
+#' Fields are checked one at a time so an exact team name wins over, say, a
+#' nickname that another team shares.
+#'
+#' @param team A single team name or identifier.
+#' @param api_teams Data frame from `fetch_teams_afl()`.
+#' @return Integer row indices of `api_teams` that match; `integer(0)` if none.
+#' @keywords internal
+#' @noRd
+match_team_afl <- function(team, api_teams) {
+  if (is.null(team) || length(team) != 1 || is.na(team) || nrow(api_teams) == 0) {
+    return(integer(0))
+  }
+
+  normalise <- function(x) tolower(trimws(as.character(x)))
+
+  fields <- c(
+    "name", "abbreviation", "club.name", "club.nickname",
+    "club.abbreviation", "club.providerId"
+  )
+  fields <- fields[fields %in% names(api_teams)]
+
+  match_fields <- function(candidates) {
+    candidates <- normalise(candidates)
+    for (field in fields) {
+      idx <- which(normalise(api_teams[[field]]) %in% candidates)
+      if (length(idx) > 0) {
+        return(idx)
+      }
+    }
+    integer(0)
+  }
+
+  # 1. Direct match on the API's own fields
+  idx <- match_fields(team)
+  if (length(idx) > 0) {
+    return(idx)
+  }
+
+  # 2. Input or its aliases -> canonical club -> stable provider ID
+  team_mapping <- create_team_mapping()
+  key <- names(team_mapping)[normalise(names(team_mapping)) == normalise(team)]
+  aliases <- unique(c(team, unlist(team_mapping[key], use.names = FALSE)))
+
+  clubs <- afl_club_ids()
+  is_club <- normalise(clubs$team) %in% normalise(aliases) |
+    normalise(clubs$abbreviation) %in% normalise(team)
+  if (any(is_club) && "club.providerId" %in% names(api_teams)) {
+    idx <- which(api_teams$club.providerId %in% clubs$providerId[is_club])
+    if (length(idx) > 0) {
+      return(idx)
+    }
+  }
+
+  # 3. Other aliases against the API's fields
+  match_fields(aliases)
 }
 
 #' Create comprehensive team name mapping
@@ -186,56 +299,13 @@ create_team_mapping <- function() {
 #' @keywords internal
 #' @noRd
 find_matching_team <- function(input_team, api_teams) {
-  team_mapping <- create_team_mapping()
-  
-  # Direct match first
-  if (input_team %in% api_teams$name) {
-    return(input_team)
+  idx <- match_team_afl(input_team, api_teams)
+
+  if (length(idx) == 0) {
+    return(NULL)
   }
-  
-  if (input_team %in% api_teams$club.name) {
-    return(api_teams$name[api_teams$club.name == input_team][1])
-  }
-  
-  if (input_team %in% api_teams$club.nickname) {
-    return(api_teams$name[api_teams$club.nickname == input_team][1])
-  }
-  
-  # Try comprehensive mapping
-  possible_names <- team_mapping[[input_team]]
-  if (!is.null(possible_names)) {
-    for (name in possible_names) {
-      if (name %in% api_teams$name) {
-        return(name)
-      }
-      if (name %in% api_teams$club.name) {
-        return(api_teams$name[api_teams$club.name == name][1])
-      }
-      if (name %in% api_teams$club.nickname) {
-        return(api_teams$name[api_teams$club.nickname == name][1])
-      }
-    }
-  }
-  
-  # Reverse lookup - check if any API team names match our input through the mapping
-  for (api_name in api_teams$name) {
-    mapped_names <- team_mapping[[api_name]]
-    if (!is.null(mapped_names) && input_team %in% mapped_names) {
-      return(api_name)
-    }
-  }
-  
-  # Check club names too
-  for (i in seq_len(nrow(api_teams))) {
-    club_name <- api_teams$club.name[i]
-    api_name <- api_teams$name[i]
-    mapped_names <- team_mapping[[club_name]]
-    if (!is.null(mapped_names) && input_team %in% mapped_names) {
-      return(api_name)
-    }
-  }
-  
-  return(NULL)
+
+  api_teams$name[idx[which.min(api_teams$id[idx])]]
 }
 
 #' Check if a team is valid for afl website
@@ -368,14 +438,13 @@ team_check_afl2 <- function(team, comp = "AFLM") {
 #' @export
 team_abr_afl2 <- function(team, comp = "AFLM") {
   teams <- fetch_teams_afl(comp)
-  matched_team <- find_matching_team(team, teams)
-  
-  if (is.null(matched_team)) {
+  idx <- match_team_afl(team, teams)
+
+  if (length(idx) == 0) {
     return(NULL)
   }
-  
-  abr <- teams$abbreviation[teams$name == matched_team]
-  return(abr[1])
+
+  teams$abbreviation[idx[which.min(teams$id[idx])]]
 }
 
 #' Find Comp ID
