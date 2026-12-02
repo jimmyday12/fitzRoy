@@ -279,6 +279,12 @@ scrape_afltables_match <- function(match_urls) {
       by = c("url")
     )
 
+  # The cached ID table only knows players that existed the last time the
+  # fitzRoy_data scraper ran successfully, and keys them by the player-page URL
+  # at that time. Debutants since then, and players whose page afltables has
+  # renamed, come back with no ID - look those up from their own page.
+  games_joined <- fill_missing_afltables_ids(games_joined)
+
   df <- games_joined %>%
     dplyr::rename(dplyr::any_of(mapping_afltables))
 
@@ -286,6 +292,85 @@ scrape_afltables_match <- function(match_urls) {
     dplyr::select(dplyr::any_of(dictionary_afltables$field))
 
   return(df)
+}
+
+#' Get an afltables player ID from the player's page
+#'
+#' afltables writes the player's ID into their page with a
+#' `document.write(r[<ID>]);` script. This is the same lookup the fitzRoy_data
+#' scraper uses to build the cached ID table.
+#'
+#' @param url The player's afltables page, e.g.
+#'   `https://afltables.com/afl/stats/players/S/Sam_Grlj.html`.
+#' @param read_page Function used to read the page. Swappable for testing.
+#' @return The ID as an integer, or `NA_integer_` if the page can't be read
+#'   or has no ID.
+#' @keywords internal
+#' @noRd
+scrape_afltables_player_id <- function(url, read_page = read_html_fitzroy) {
+  page <- tryCatch(read_page(url), error = function(e) NULL)
+  if (is.null(page)) {
+    return(NA_integer_)
+  }
+
+  scripts <- rvest::html_text(rvest::html_nodes(page, "script"))
+  id <- stringr::str_extract(
+    scripts,
+    "(?<=document\\.write\\(r\\[)\\d+(?=\\]\\);)"
+  )
+  id <- id[!is.na(id)]
+
+  if (length(id) == 0) {
+    return(NA_integer_)
+  }
+
+  as.integer(id[[1]])
+}
+
+#' Fill in player IDs missing from the cached ID table
+#'
+#' Rows whose `ID` is missing but which have a player-page `url` get their ID
+#' looked up from that page, once per distinct URL.
+#'
+#' @param df Data with `url` and `ID` columns.
+#' @param id_fetcher Function taking a player URL and returning an integer ID
+#'   (or `NA`). Swappable for testing.
+#' @return `df` with missing IDs filled where they could be found.
+#' @keywords internal
+#' @noRd
+fill_missing_afltables_ids <- function(df, id_fetcher = scrape_afltables_player_id) {
+  if (!all(c("url", "ID") %in% names(df))) {
+    return(df)
+  }
+
+  missing_urls <- df$url[is.na(df$ID) & !is.na(df$url) & df$url != ""]
+  missing_urls <- unique(missing_urls)
+
+  if (length(missing_urls) == 0) {
+    return(df)
+  }
+
+  cli::cli_progress_step(
+    "Looking up IDs for {length(missing_urls)} player{?s} missing from the cached ID data"
+  )
+
+  found <- purrr::map_int(missing_urls, function(u) {
+    as.integer(id_fetcher(u))
+  })
+  names(found) <- missing_urls
+
+  not_found <- missing_urls[is.na(found)]
+  if (length(not_found) > 0) {
+    cli::cli_warn(c(
+      "Could not find an afltables ID for {length(not_found)} player{?s}; their {.field ID} is {.val NA}.",
+      "i" = "{.url {not_found}}"
+    ))
+  }
+
+  needs_id <- is.na(df$ID) & !is.na(df$url) & df$url != ""
+  df$ID[needs_id] <- found[df$url[needs_id]]
+
+  df
 }
 
 #' Return match URLs for specified dates

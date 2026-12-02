@@ -17,6 +17,13 @@
 
 ## Other changes
 
+* `fetch_player_stats_afltables()` no longer returns `ID = NA` for players
+  missing from the cached ID table in fitzRoy_data
+  ([#286](https://github.com/jimmyday12/fitzRoy/issues/286)). Those IDs are
+  now looked up from the player's afltables page. This covers debutants since
+  the cache was last updated (it froze for most of 2026 while the weekly
+  fitzRoy_data scraper was failing) and players whose afltables page has been
+  renamed (e.g. `Charlie_Cameron.html` became `Charlie_Cameron3.html`).
 * `fetch_player_details_afl()` (and `fetch_player_details(source = "AFL")`) now
   returns players during Sir Doug Nicholls Round
   ([#261](https://github.com/jimmyday12/fitzRoy/issues/261),
@@ -38,7 +45,6 @@
 * `fetch_player_details_afl(comp = "AFLW", team = ...)` now requests the AFLW
   team. Without `official_teams = TRUE` it used the hard-coded AFLM team ids,
   which are different from the AFLW ones, so it returned no players.
-
 * Functions that had a hard-coded season as their default now default to the
   current year, so they keep returning current data from 2027 on:
   `fetch_outofcontract()` / `fetch_outofcontract_footywire()` (was 2026),
