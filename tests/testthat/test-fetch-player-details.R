@@ -34,15 +34,21 @@ test_that("fetch_player_details_afl works for various inputs", {
 
 
 test_that("fetch_player_details_afltables works for various inputs", {
-  testthat::skip_if_offline()
-  testthat::skip_on_cran()
+  # Check wrong team. The team is validated before any request is made, so
+  # this needs no network and stays outside afltables_resilient(); the regexp
+  # makes sure it is the invalid-team error, not a network error, that passes.
+  expect_error(
+    fetch_player_details_afltables("Hawks"),
+    regexp = "not a valid input for afltables teams"
+  )
 
-  df <- fetch_player_details_afltables("Hawthorn")
-  expect_s3_class(df, "tbl")
-  expect_gt(nrow(df), 0)
+  skip_if_afltables_unreachable()
 
-  # Check wrong team
-  expect_error(fetch_player_details_afltables("Hawks"))
+  afltables_resilient({
+    df <- fetch_player_details_afltables("Hawthorn")
+    expect_s3_class(df, "tbl")
+    expect_gt(nrow(df), 0)
+  })
 })
 
 test_that("fetch_player_details_footywire works for various inputs", {

@@ -1,27 +1,29 @@
 test_that("fetch_team_stats_afltables returns totals", {
-  skip_on_cran()
-  skip_if_offline()
-  
-  result <- fetch_team_stats(2023, source = "afltables", summary_type = "totals")
-  
-  expect_s3_class(result, "data.frame")
-  expect_true("season" %in% names(result))
-  expect_true("Team" %in% names(result))
-  expect_true(any(grepl("_for$", names(result))))
-  expect_true(any(grepl("_against$", names(result))))
-  expect_true(any(grepl("_diff$", names(result))))
+  skip_if_afltables_unreachable()
+
+  afltables_resilient({
+    result <- fetch_team_stats(2023, source = "afltables", summary_type = "totals")
+
+    expect_s3_class(result, "data.frame")
+    expect_true("season" %in% names(result))
+    expect_true("Team" %in% names(result))
+    expect_true(any(grepl("_for$", names(result))))
+    expect_true(any(grepl("_against$", names(result))))
+    expect_true(any(grepl("_diff$", names(result))))
+  })
 })
 
 test_that("fetch_team_stats_afltables returns averages", {
-  skip_on_cran()
-  skip_if_offline()
-  
-  result <- fetch_team_stats(2023, source = "afltables", summary_type = "averages")
-  
-  expect_s3_class(result, "data.frame")
-  expect_true("Games" %in% names(result))
-  expect_true(all(!is.na(result$Games)))
-  expect_true(all(result$Games >= 0, na.rm = TRUE))
+  skip_if_afltables_unreachable()
+
+  afltables_resilient({
+    result <- fetch_team_stats(2023, source = "afltables", summary_type = "averages")
+
+    expect_s3_class(result, "data.frame")
+    expect_true("Games" %in% names(result))
+    expect_true(all(!is.na(result$Games)))
+    expect_true(all(result$Games >= 0, na.rm = TRUE))
+  })
 })
 
 test_that("fetch_team_stats_footywire returns multiple summary types", {
