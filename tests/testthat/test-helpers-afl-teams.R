@@ -195,3 +195,80 @@ test_that("fetch_player_details_afl requests the AFLW team id for AFLW", {
   ))
   expect_equal(calls$squad_team_ids, 26L)
 })
+
+test_that("fetch_player_details_afl accepts team aliases by default and returns the standard name", {
+  calls <- local_mock_afl_api("afl-teams-sdn-round-2025.json")
+
+  aliases <- c("Adelaide", "Adelaide Crows", "Crows", "ADEL", "KUW", "Kuwarna", "adelaide", "CD_O1")
+  for (team in aliases) {
+    res <- suppressWarnings(suppressMessages(fetch_player_details_afl(2025, team = team)))
+    expect_equal(res$id, 1, label = team)
+    expect_equal(res$team, "Adelaide", label = team)
+  }
+
+  res <- suppressWarnings(suppressMessages(fetch_player_details_afl(2025, team = "Narrm")))
+  expect_equal(res$team, "Melbourne")
+  res <- suppressWarnings(suppressMessages(fetch_player_details_afl(2025, team = "Giants")))
+  expect_equal(res$team, "GWS")
+
+  expect_error(
+    suppressWarnings(suppressMessages(fetch_player_details_afl(2025, team = "Not A Team"))),
+    "Could not find an AFL API team"
+  )
+})
+
+test_that("fetch_player_details_afl keeps the given team name with official_teams = TRUE", {
+  calls <- local_mock_afl_api("afl-teams-2026.json")
+
+  res <- suppressMessages(fetch_player_details_afl(2025, team = "Crows", official_teams = TRUE))
+  expect_equal(res$id, 1)
+  expect_equal(res$team, "Crows")
+})
+
+test_that("fetch_player_details_afl returns the standard name for AFLW aliases", {
+  calls <- local_mock_afl_api("afl-teams-2026.json")
+
+  res <- suppressWarnings(suppressMessages(
+    fetch_player_details_afl(2025, team = "Crows", comp = "AFLW")
+  ))
+  expect_equal(calls$squad_team_ids, 19L)
+  expect_equal(res$team, "Adelaide")
+})
+
+test_that("fetch_player_details passes official_teams on to fetch_player_details_afl", {
+  calls <- local_mock_afl_api("afl-teams-2026.json")
+
+  res <- suppressWarnings(suppressMessages(
+    fetch_player_details(team = "Crows", source = "AFL")
+  ))
+  expect_equal(res$team, "Adelaide")
+
+  res <- suppressMessages(
+    fetch_player_details(team = "Crows", source = "AFL", official_teams = TRUE)
+  )
+  expect_equal(res$team, "Crows")
+
+  # The historical (current = FALSE) path passes it on too
+  res <- suppressMessages(
+    fetch_player_details(team = "Crows", season = 2013, current = FALSE, source = "AFL", official_teams = TRUE)
+  )
+  expect_equal(unique(res$team), "Crows")
+  expect_equal(unique(res$season), c(2012, 2013))
+})
+
+test_that("standard_team_name_afl falls back to the API name for non-AFL clubs", {
+  api_teams <- data.frame(
+    id = c(1, 88, 999),
+    name = c("Kuwarna", "Box Hill Hawks", "Some VFL Team"),
+    club.providerId = c("CD_O1", NA, "CD_O999"),
+    stringsAsFactors = FALSE
+  )
+  expect_equal(
+    standard_team_name_afl(c(1, 88, 999), api_teams),
+    c("Adelaide", "Box Hill Hawks", "Some VFL Team")
+  )
+  expect_equal(
+    standard_team_name_afl(1, api_teams[, c("id", "name")]),
+    "Kuwarna"
+  )
+})

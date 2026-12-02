@@ -40,6 +40,15 @@
   `fetch_fantasy_scores()` (was 2025) and `fetch_team_stats_vflstats()`
   (was 2025).
 
+* `fetch_player_details(source = "AFL")` and `fetch_player_details_afl()` now
+  accept any club name, nickname, abbreviation or Indigenous name for `team`,
+  case-insensitively: "Adelaide", "Adelaide Crows", "Crows", "ADEL" and
+  "Kuwarna" all return Adelaide's players. Previously anything other than the
+  18 standard names (e.g. "Adelaide", "Geelong", "GWS") gave an error. The
+  returned `team` column uses the standard name, so it is the same whichever
+  name you used. With `official_teams = TRUE`, the `team` column keeps the name
+  you gave, as before.
+
 * The internal `find_team_id()` now errors with a message naming the team and
   the valid options when a team can't be matched, instead of returning `Inf`
   and silently giving 0 rows
@@ -64,10 +73,10 @@
   the AFL API returns Indigenous team names (e.g. "Kuwarna"/`KUW` for Adelaide),
   so team lookups matched nothing and returned 0 rows. Teams are now matched on
   the API's stable club fields, so the usual team names (e.g. "Adelaide") work
-  whatever names the API is returning. With
-  `fetch_player_details_afl(official_teams = TRUE)`, the team can also be given
-  as a club name, nickname, abbreviation or Indigenous name ("Adelaide Crows",
-  "Crows", "ADEL", "Kuwarna"), case-insensitively.
+  whatever names the API is returning.
+
+* `fetch_player_details()` now passes `official_teams` on to
+  `fetch_player_details_afl()`. It was previously ignored.
 
 * `fetch_player_details_afl(comp = "AFLW", team = ...)` now returns AFLW
   players. Without `official_teams = TRUE` it used the AFLM team ids, which

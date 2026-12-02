@@ -76,12 +76,14 @@ fetch_teams_afl <- function(comp) {
 #' @param team AFL team name (or any identifier accepted by `match_team_afl()`).
 #'   If `NULL`, the full teams data frame for `comp` is returned.
 #' @param comp "AFLM" or "AFLW"
+#' @param api_teams Optional data frame from `fetch_teams_afl(comp)`, to avoid
+#'   fetching it again when the caller already has it.
 #' @keywords internal
 #' @noRd
-find_team_id <- function(team, comp = "AFLM") {
+find_team_id <- function(team, comp = "AFLM", api_teams = NULL) {
   check_comp(comp)
 
-  df <- fetch_teams_afl(comp)
+  df <- if (is.null(api_teams)) fetch_teams_afl(comp) else api_teams
 
   if (is.null(team)) {
     return(df)
@@ -308,7 +310,12 @@ find_matching_team <- function(input_team, api_teams) {
   api_teams$name[idx[which.min(api_teams$id[idx])]]
 }
 
-#' Check if a team is valid for afl website
+#' Warn that `fetch_player_details_afl()` team matching will change
+#'
+#' Used when `official_teams = FALSE`. Teams are no longer checked against a
+#' hard-coded list here: `find_team_id()` resolves the team (including club
+#' names, nicknames, abbreviations and Indigenous names) and errors with the
+#' valid options if it can't.
 #'
 #' @param team Team
 #'
@@ -322,22 +329,33 @@ team_check_afl <- function(team) {
     id = "fpd_depr"
   )
 
-  valid_teams <- c(
-    "Adelaide", "Brisbane Lions",
-    "Carlton", "Collingwood", "Essendon",
-    "Fremantle", "GWS", "Geelong", "Gold Coast",
-    "Hawthorn", "Melbourne", "North Melbourne",
-    "Port Adelaide", "Richmond", "St Kilda",
-    "Sydney", "West Coast",
-    "Western Bulldogs"
-  )
+  invisible(team)
+}
 
-  valid <- team %in% valid_teams
+#' fitzRoy's standard team names for AFL API team ids
+#'
+#' Maps AFL API team ids to the standard names in `afl_club_ids()` (e.g.
+#' "Adelaide", "Geelong", "GWS") through the stable club provider ID, so the
+#' name is the same whichever alias was used to find the team, including during
+#' Sir Doug Nicholls Round. Teams without a standard name (e.g. outside the
+#' AFLM and AFLW comps) fall back to the API's team name.
+#'
+#' @param team_ids AFL API team ids, e.g. from `find_team_id()`.
+#' @param api_teams Data frame from `fetch_teams_afl()`.
+#' @return Character vector the same length as `team_ids`.
+#' @keywords internal
+#' @noRd
+standard_team_name_afl <- function(team_ids, api_teams) {
+  rows <- match(team_ids, api_teams$id)
+  api_names <- api_teams$name[rows]
 
-  if (!valid) {
-    cli::cli_abort("{team} is not a valid input for afl teams.
-                            Should be one of {glue::glue_collapse(valid_teams, sep = \", \")} ")
+  if (!"club.providerId" %in% names(api_teams)) {
+    return(api_names)
   }
+
+  clubs <- afl_club_ids()
+  std_names <- clubs$team[match(api_teams$club.providerId[rows], clubs$providerId)]
+  ifelse(is.na(std_names), api_names, std_names)
 }
 
 #' Internal function to return team name abbreviation for AFL API
