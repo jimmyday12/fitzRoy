@@ -83,9 +83,12 @@ test_that("fetch_player_stats_footywire works for various inputs", {
     expect_equal(max(dat_round1$Season), 2020)
     expect_equal(min(dat_round1$Season), 2020)
 
-    # change round number - doesn't do anything
+    # round number filters to that round only (#252)
+    expect_equal(unique(dat_round1$Round), "Round 1")
+    expect_equal(dplyr::n_distinct(dat_round1$Match_id), 9)
     dat_round2 <- fetch_player_stats_footywire(season = 2020, round_number = 2)
-    expect_equal(dat_round1, dat_round2)
+    expect_equal(unique(dat_round2$Round), "Round 2")
+    expect_length(intersect(dat_round1$Match_id, dat_round2$Match_id), 0)
 
     # certain games are correct - relates to bug in original data scrape
     gf <- fetch_player_stats_footywire(season = 2020) %>%
