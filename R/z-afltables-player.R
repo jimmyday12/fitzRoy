@@ -16,7 +16,7 @@
 #' @keywords internal
 get_afltables_stats <- function(start_date = "1897-01-01",
                                 end_date = Sys.Date()) {
-  lifecycle::deprecate_warn(
+  lifecycle::deprecate_stop(
     "1.0.0",
     "get_afltables_stats()",
     "fetch_player_stats_afltables()"

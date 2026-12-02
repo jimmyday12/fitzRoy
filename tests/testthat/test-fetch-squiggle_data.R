@@ -60,23 +60,11 @@ test_that("Squiggle API optional arguments work", {
   )
 })
 
-# Legacy Tests - to be removed eventually --------------------------------------
+## Defunct functions ----------------------------------------------------------
 
-test_that("get_squiggle works", {
-  testthat::skip_if_offline()
-  testthat::skip_on_cran()
-
-  network_resilient(
-    {
-      expect_warning(dat <- get_squiggle_data("games", year = 2024))
-      expect_type(dat, "list")
-
-      # Test errors
-      expect_error(supressWarnings(get_squiggle_data("a")))
-      expect_error(supressWarnings(get_squiggle_data("games", years = 2018)))
-      expect_error(supressWarnings(get_squiggle_data(1)))
-      expect_error(supressWarnings(get_squiggle_data("a")))
-    },
-    source = "squiggle"
-  )
+test_that("get_squiggle_data() is defunct", {
+  expect_error(get_squiggle_data("games", year = 2024), class = "defunctError")
+  expect_error(get_squiggle_data("a"), class = "defunctError")
+  expect_error(get_squiggle_data("games", years = 2018), class = "defunctError")
+  expect_error(get_squiggle_data(1), class = "defunctError")
 })

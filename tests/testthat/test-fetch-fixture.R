@@ -92,38 +92,16 @@ test_that("fetch_fixture works", {
 })
 
 
-## Legacy tests - should remove eventually -------------------------------------
-test_that("get_fixture works", {
-  skip_if_footywire_unreachable()
-
-  footywire_resilient({
-
-    expect_warning(fix <- get_fixture(2012))
-    expect_s3_class(fix, "tbl")
-    expect_equal(fix$Round[1], 1)
-    expect_equal(fix$Round[2], 1)
-
-    expect_error(supressWarnings(get_fixture(2012:2013)))
-    expect_error(supressWarnings(get_fixture("a")))
-  })
+## Defunct functions ----------------------------------------------------------
+test_that("get_fixture() is defunct", {
+  expect_error(get_fixture(2012), class = "defunctError")
+  expect_error(get_fixture(2019, TRUE), class = "defunctError")
+  expect_error(get_fixture("a"), class = "defunctError")
 })
 
-test_that("get_fixture works with different inputs ", {
-  skip_if_footywire_unreachable()
-
-  footywire_resilient({
-
-    expect_warning(fixture_df <- get_fixture(2019))
-    expect_s3_class(fixture_df, "data.frame")
-    expect_s3_class(fixture_df$Date[1], "POSIXt")
-    expect_s3_class(suppressWarnings(get_fixture(2019, TRUE))$Date[1], "Date")
-    expect_s3_class(suppressWarnings(get_fixture(2017)), "data.frame")
-    expect_error(suppressWarnings(get_fixture(18)))
-    expect_error(suppressWarnings(get_fixture("2018-01-01")))
-  })
-})
-
-test_that("get_fixture filters out unplayed matches ", {
+# The regression tests below used to run through get_fixture(), which only
+# forwarded to fetch_fixture(source = "footywire").
+test_that("footywire fixture filters out unplayed matches", {
   skip_if_footywire_unreachable()
 
   footywire_resilient({
@@ -131,7 +109,7 @@ test_that("get_fixture filters out unplayed matches ", {
     # On footywire.com.au/afl/footy/ft_match_list, the 2015 season has two
     # matches marked MATCH CANCELLED along with multiple byes that result in
     # NA dates if not filtered out
-    expect_warning(fixture_df <- get_fixture(2015))
+    fixture_df <- fetch_fixture(2015, source = "footywire")
     expect_equal(sum(is.na(fixture_df$Date)), 0)
   })
 })
@@ -143,8 +121,8 @@ test_that("2020 season round numbers are correct through round 13", {
 
     # We filter for matches through round 12, because we don't want
     # unknown, future data changes to break tests
-    expect_warning(fixture <- get_fixture(2020) %>%
-      dplyr::filter(.data$Round <= 13))
+    fixture <- fetch_fixture(2020, source = "footywire") %>%
+      dplyr::filter(.data$Round <= 13)
 
     n_duplicate_home_teams <- fixture %>%
       dplyr::group_by(Season, Round, Home.Team) %>%
@@ -174,7 +152,7 @@ test_that("round numbers don't increment across bye weeks without matches", {
         max()
     }
 
-    expect_warning(fixture_rounds <- get_fixture(2019)$Round)
+    fixture_rounds <- fetch_fixture(2019, source = "footywire")$Round
     expect_equal(calculate_max_round_lag(fixture_rounds), 1)
   })
 })
@@ -194,4 +172,8 @@ test_that("fetch_fixture works for non-AFL leagues", {
   fetch_fixture(2022, round_number = 1, source = "AFL", comp = "U18G") %>%
     expect_warning() %>%
     suppressWarnings()
+})
+
+test_that("get_afl_fixture() is defunct", {
+  expect_error(get_afl_fixture(2020), class = "defunctError")
 })

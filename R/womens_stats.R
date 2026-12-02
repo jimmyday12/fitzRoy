@@ -14,7 +14,7 @@
 #' }
 #' @keywords internal
 get_aflw_cookie <- function() {
-  lifecycle::deprecate_warn(
+  lifecycle::deprecate_stop(
     "1.0.0",
     "get_aflw_cookie()",
     "get_afl_cookie()"
@@ -200,7 +200,7 @@ get_aflw_round_data <- function(roundid, cookie) {
 #' }
 #' @keywords internal
 get_aflw_match_data <- function(start_year = 2017) {
-  lifecycle::deprecate_warn(
+  lifecycle::deprecate_stop(
     "1.0.0",
     "get_aflw_match_data()",
     "fetch_results_afl()"

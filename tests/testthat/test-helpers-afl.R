@@ -17,15 +17,9 @@ test_that("cookie returns value", {
   expect_error(get_afl_cookie("test"))
 })
 
-test_that("get_aflw_cookie returns a 32 character string", {
-  testthat::skip_if_offline()
-  testthat::skip_on_cran()
-  skip_if_no_cookie()
-  cookie <- suppressWarnings(get_aflw_cookie())
-
-  expect_type(cookie, "character")
-  expect_equal(nchar(cookie), 32)
-  expect_error(get_aflw_cookie("a"))
+test_that("old AFLW functions are defunct", {
+  expect_error(get_aflw_cookie(), class = "defunctError")
+  expect_error(get_aflw_match_data(), class = "defunctError")
 })
 
 test_that("find comp ID functions work", {

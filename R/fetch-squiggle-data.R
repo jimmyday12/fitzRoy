@@ -90,7 +90,7 @@ get_squiggle_data <- function(query = c(
                                 "virtual",
                                 "pav"
                               ), ...) {
-  lifecycle::deprecate_warn(
+  lifecycle::deprecate_stop(
     "1.0.0",
     "get_squiggle_data()",
     "fetch_squiggle_data()"
