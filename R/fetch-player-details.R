@@ -137,19 +137,15 @@ fetch_player_details_afl <- function(season = NULL, team = NULL, current = TRUE,
 
   if (!comp %in% c("AFLM", "AFLW") | official_teams == TRUE) official_teams <- TRUE
 
-  # return team abbreviation
+  # resolve the team to its AFL API id. Matching uses stable club fields, so it
+  # still works when the API returns Indigenous team names (Sir Doug Nicholls
+  # Round), and it looks the id up for `comp` (AFLW ids differ from AFLM ones).
   if (!is.null(team)) {
-    if (official_teams) {
-      team_check_afl2(team, comp)
-      team_abr <- team_abr_afl2(team, comp)
-      team_ids <- find_team_id(team_abr, comp)
-      team_names <- team
-    } else {
+    if (!official_teams) {
       team_check_afl(team)
-      #team_abr <- team_abr_afl(team)
-      team_ids <- team_abr_afl(team, return_id = TRUE)
-      team_names <- team
     }
+    team_ids <- find_team_id(team, comp)
+    team_names <- team
   } else {
     team_dat <- find_team_id(team, comp = comp)
     team_ids <- team_dat$id
