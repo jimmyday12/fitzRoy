@@ -88,6 +88,20 @@
   runner’s request (e.g. `HTTP 403 Forbidden`), as the
   [`fetch_ladder_squiggle()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_ladder.md)
   test already did. Assertion failures still fail the build.
+- The afltables tests for
+  [`fetch_results_afltables()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_results.md),
+  `fetch_team_stats(source = "afltables")`,
+  [`fetch_player_details_afltables()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_player_details.md)
+  and
+  [`fetch_player_stats_afltables()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_player_stats.md)
+  now skip instead of failing when afltables.com is unreachable from a
+  CI runner (e.g. `Connection timed out`), as the
+  [`fetch_ladder_afltables()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_ladder.md)
+  test already did
+  ([\#303](https://github.com/jimmyday12/fitzRoy/issues/303)).
+  Previously they were guarded only by `skip_if_offline()`, which checks
+  r-project.org rather than afltables.com. Assertion failures still fail
+  the build.
 - Fixed `fetch_player_details(current = FALSE, source = "AFL")` and
   `fetch_player_details_afl(current = FALSE)`, which errored with
   `` `season` must be size N or 1, not M `` for every call
