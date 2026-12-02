@@ -33,6 +33,30 @@
 
 ### Other changes
 
+- [`fetch_player_stats_footywire()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_player_stats.md)
+  (and `fetch_player_stats(source = "footywire")`) now uses
+  `round_number` instead of ignoring it
+  ([\#252](https://github.com/jimmyday12/fitzRoy/issues/252)). It reads
+  the season’s match list from footywire, keeps only matches in the
+  requested round(s) and downloads just those, rather than the whole
+  season. `round_number` takes round numbers as footywire shows them
+  (“Round 0” is `0`, finals follow on from the last home-and-away
+  round), several rounds (e.g. `1:3`) or a round name such as
+  `"Grand Final"`. `check_existing = TRUE` still returns matches already
+  cached on fitzRoy_data and only scrapes the ones missing from the
+  round. A round with no completed matches gives a warning and an empty
+  tibble.
+- [`fetch_betting_odds_footywire()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_betting_odds_footywire.md)
+  now gives one clear warning when asked for seasons after 2020,
+  explaining that footywire stopped publishing betting odds after the
+  2020 season and that data is only available from 2010 to 2020
+  ([\#157](https://github.com/jimmyday12/fitzRoy/issues/157)). This
+  replaces the per-season “Skipping 2021, because it doesn’t have any
+  data” warnings, and requesting only post-2020 seasons no longer
+  quietly returns 2020 data. It returns `NULL` when no requested season
+  has data (previously `NA` in some cases). The data availability is
+  documented in
+  [`?fetch_betting_odds_footywire`](https://jimmyday12.github.io/fitzRoy/reference/fetch_betting_odds_footywire.md).
 - [`fetch_player_stats_afltables()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_player_stats.md)
   no longer returns `ID = NA` for players missing from the cached ID
   table in fitzRoy_data
