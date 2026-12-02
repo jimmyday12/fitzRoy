@@ -246,6 +246,11 @@ fetch_player_stats_afltables <- function(season = NULL,
 
   dat <- dplyr::filter(dat, .data$Date >= start_date & .data$Date <= end_date)
 
+  # The cached data can itself carry rows with no ID (players who debuted, or
+  # whose afltables page was renamed, after the cached ID table was last
+  # updated). Look those up so they don't stay NA until the next rebuild.
+  dat <- fill_missing_afltables_ids(dat)
+
   dat <- dat %>%
     dplyr::select(dplyr::any_of(dictionary_afltables$field))
 
