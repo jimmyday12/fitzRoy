@@ -114,16 +114,12 @@ describe("fetch_betting_odds_footywire", {
 })
 
 
-# Legacy Tests - should remove eventually --------------------------------------
-test_that("get_betting_odds works", {
-  skip_if_footywire_unreachable()
-
-  footywire_resilient({
-    expect_warning(full_betting_df <- get_footywire_betting_odds(
-      start_season = 2010, end_season = 2020
-    ))
-    expect_s3_class(full_betting_df, "tbl")
-  })
+## Defunct functions ----------------------------------------------------------
+test_that("get_footywire_betting_odds() is defunct", {
+  expect_error(
+    get_footywire_betting_odds(start_season = 2010, end_season = 2020),
+    class = "defunctError"
+  )
 })
 
 test_that("round numbers don't increment across bye weeks without matches", {
@@ -139,7 +135,7 @@ test_that("round numbers don't increment across bye weeks without matches", {
         max()
     }
 
-    expect_warning(betting_rounds <- get_footywire_betting_odds(2019, 2020))
+    betting_rounds <- fetch_betting_odds_footywire(2019, 2020)
     expect_equal(calculate_max_round_lag(betting_rounds$Round), 1)
   })
 })

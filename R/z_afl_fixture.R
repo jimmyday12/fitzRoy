@@ -15,7 +15,7 @@
 #' }
 #' @keywords internal
 get_afl_fixture <- function(season = NULL, round_number = NULL, comp = "AFLM") {
-  lifecycle::deprecate_warn(
+  lifecycle::deprecate_stop(
     "1.0.0",
     "get_afl_fixture()",
     "fetch_fixture_afl()"

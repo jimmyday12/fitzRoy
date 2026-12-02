@@ -17,7 +17,7 @@
 #' @keywords internal
 get_aflw_player_stats <- function(start = 2017,
                                   end = as.numeric(format(Sys.Date(), "%Y"))) {
-  lifecycle::deprecate_warn(
+  lifecycle::deprecate_stop(
     "1.0.0",
     "get_aflw_player_stats()",
     "fetch_player_stats_fryzigg()"

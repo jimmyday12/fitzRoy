@@ -119,3 +119,7 @@ test_that("fetch_ladder works for non-AFL leagues", {
     source = "AFL.com.au"
   )
 })
+
+test_that("return_ladder() is defunct", {
+  expect_error(return_ladder(), class = "defunctError")
+})

@@ -1,5 +1,22 @@
 # fitzRoy (development version)
 
+## Breaking changes
+
+* The 15 internal functions deprecated in 1.0.0 have advanced from
+  `lifecycle::deprecate_warn()` to `lifecycle::deprecate_stop()` and now error
+  with a pointer to their replacement instead of warning
+  ([#291](https://github.com/jimmyday12/fitzRoy/issues/291)): `get_match_results()`,
+  `get_afltables_stats()`, `get_footywire_stats()`, `update_footywire_stats()`,
+  `get_fixture()`, `get_footywire_betting_odds()`, `get_footywire_match_results()`,
+  `get_footywire_match_ids()`, `get_fryzigg_stats()`, `get_aflw_player_stats()`,
+  `get_afl_fixture()`, `return_ladder()`, `get_squiggle_data()`,
+  `get_aflw_cookie()` and `get_aflw_match_data()`. None are exported, so this
+  only affects code calling them through `fitzRoy:::`.
+* Removed `get_score_progression_raw()`, which has been defunct
+  (`deprecate_stop()`) since 1.0.0.
+
+## Other changes
+
 * `fetch_player_stats_afltables()` no longer returns `ID = NA` for players
   missing from the cached ID table in fitzRoy_data
   ([#286](https://github.com/jimmyday12/fitzRoy/issues/286)). Those IDs are
@@ -33,8 +50,8 @@
   `fetch_outofcontract()` / `fetch_outofcontract_footywire()` (was 2026),
   `fetch_supercoach_scores()` / `fetch_fantasy_scores()` (was 2025) and
   `fetch_team_stats_vflstats()` (was 2025).
-* The Squiggle tests for `fetch_results_squiggle()`, `fetch_fixture_squiggle()`,
-  `fetch_squiggle_data()` and `get_squiggle_data()` now skip instead of failing
+* The Squiggle tests for `fetch_results_squiggle()`, `fetch_fixture_squiggle()`
+  and `fetch_squiggle_data()` now skip instead of failing
   when api.squiggle.com.au refuses a CI runner's request (e.g. `HTTP 403
   Forbidden`), as the `fetch_ladder_squiggle()` test already did. Assertion
   failures still fail the build.
