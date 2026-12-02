@@ -10,6 +10,20 @@
   when api.squiggle.com.au refuses a CI runner's request (e.g. `HTTP 403
   Forbidden`), as the `fetch_ladder_squiggle()` test already did. Assertion
   failures still fail the build.
+* Fixed `fetch_player_details(current = FALSE, source = "AFL")` and
+  `fetch_player_details_afl(current = FALSE)`, which errored with
+  `` `season` must be size N or 1, not M `` for every call
+  ([#295](https://github.com/jimmyday12/fitzRoy/issues/295)). The vector of
+  historical seasons was passed whole to the season-id lookup and to each squad
+  request; each season is now looked up and fetched with its own
+  `compSeasonId` and the results are bound together. Historical data covers
+  every season from 2012 up to and including `season` (the latest season when
+  `season` is not supplied), so `season = 2014, current = FALSE` returns the
+  2012-2014 lists. In fitzRoy 1.5.0 `fetch_player_details()` had no `season`
+  argument, so a supplied `season` was silently ignored and the call returned
+  2012 to the current year; that remains the result when `season` is omitted.
+  A season with no data on AFL.com.au is now skipped with a warning rather than
+  failing the whole request.
 
 # fitzRoy 1.8.0
 

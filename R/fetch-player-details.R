@@ -12,6 +12,8 @@
 #'
 #' The function will typically be used to return the current team lists. For historical data, you can use
 #' `current = FALSE`. This will return all historical data for AFL.com and Footywire data.
+#' For AFL.com, historical data covers every season from 2012 up to and including `season`
+#' (the latest season if `season` is not supplied).
 #' AFLTables data will always return historical data.
 #'
 #' @param team team the player played for in the season for, defaults to NULL which returns all teams
@@ -63,7 +65,8 @@ fetch_player_details <- function(team = NULL,
   }
   
   # fetch
-  if (source == "AFL" && is.null(season)) {
+  if (source == "AFL" && (is.null(season) || !current)) {
+    # historical data covers 2012 to `season`, so a single call handles it
     dat <- fetch_player_details_afl(team = team, season = season, comp = comp, current = current)
   } else if (source == "AFL") {
     dat <- purrr::map_dfr(
@@ -99,28 +102,38 @@ fetch_player_details <- function(team = NULL,
 #' @export
 fetch_player_details_afl <- function(season = NULL, team = NULL, current = TRUE, comp = "AFLM", official_teams = FALSE) {
   # perform some validation
-  if (current) {
-    season <- check_season(season)
-  }
-  if (!current) {
-    season <- 2012:check_season(season)
-  }
-
+  season <- check_season(season)
   check_comp(comp)
 
-  # get season id
-  comp_seas_id <- find_season_id(season, comp)
+  # `current = FALSE` returns every season from 2012 (the first season with
+  # squads on the AFL API) up to and including `season`, which defaults to the
+  # latest season. Each season has its own compSeasonId, so look them up and
+  # fetch them one at a time (#295).
+  if (!current && max(season) >= 2012) {
+    season <- 2012:max(season)
+  }
 
-  # If it's not current season, check previous season
-  if (is.null(comp_seas_id) & current) {
-    comp_seas_id <- find_season_id(season - 1, comp)
-    } 
-  
+  comp_seas_ids <- purrr::map(season, function(yr) {
+    id <- find_season_id(yr, comp)
+
+    # If it's not current season, check previous season
+    if (is.null(id) && current) id <- find_season_id(yr - 1, comp)
+
+    if (is.null(id)) {
+      cli::cli_warn("No player details data found for season {yr} on AFL.com.au for {comp}")
+    }
+    id
+  })
+
+  found <- !purrr::map_lgl(comp_seas_ids, is.null)
+
   # If still not found, return null
-  if (is.null(comp_seas_id)) {
-    cli::cli_warn("No player details data found for season {season} on AFL.com.au for {comp}")
+  if (!any(found)) {
     return(NULL)
   }
+
+  season <- season[found]
+  comp_seas_ids <- comp_seas_ids[found]
 
   if (!comp %in% c("AFLM", "AFLW") | official_teams == TRUE) official_teams <- TRUE
 
@@ -143,14 +156,14 @@ fetch_player_details_afl <- function(season = NULL, team = NULL, current = TRUE,
     team_names <- team_dat$name
   }
 
-  
-  args <- list(
-    teamId = team_ids,
-    team = team_names,
-    compSeasonId = comp_seas_id
-  )
-
-  df <- purrr::pmap_dfr(args, fetch_squad_afl, season = season)
+  df <- purrr::map2_dfr(season, comp_seas_ids, function(yr, id) {
+    args <- list(
+      teamId = team_ids,
+      team = team_names,
+      compSeasonId = id
+    )
+    purrr::pmap_dfr(args, fetch_squad_afl, season = yr)
+  })
 
   df <- df %>%
     dplyr::mutate(data_accessed = Sys.Date())
