@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fitzRoy</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.8.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Fetch AFL match betting odds from https://www.footywire.com</h1>
-      <small class="dont-index">Source: <a href="https://github.com/jimmyday12/fitzRoy/blob/main/R/fetch-betting-odds.R" class="external-link"><code>R/fetch-betting-odds.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/jimmyday12/fitzRoy/blob/v1.8.0/R/fetch-betting-odds.R" class="external-link"><code>R/fetch-betting-odds.R</code></a></small>
       <div class="d-none name"><code>fetch_betting_odds_footywire.Rd</code></div>
     </div>
 
@@ -91,27 +91,16 @@
 
 
 <dt id="arg-end-season">end_season<a class="anchor" aria-label="anchor" href="#arg-end-season"></a></dt>
-<dd><p>Last season to return, in yyyy format. The last season
-with data available is 2020 (see Data availability).</p></dd>
+<dd><p>Last season to return, in yyyy format</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Returns a data frame containing betting odds and basic match info,
-or <code>NULL</code> if none of the requested seasons have data.</p>
+    <p>Returns a data frame containing betting odds and basic match info</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The data frame contains the home and away team as well as venue.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="data-availability">Data availability<a class="anchor" aria-label="anchor" href="#data-availability"></a></h2>
-
-
-<p>Footywire stopped publishing betting odds after the 2020 season, so data is
-only available for the 2010 to 2020 seasons. Requesting a later season
-returns no data for it and gives a warning saying so
-(<a href="https://github.com/jimmyday12/fitzRoy/issues/157" class="external-link">#157</a>).</p>
     </div>
 
     <div class="section level2">

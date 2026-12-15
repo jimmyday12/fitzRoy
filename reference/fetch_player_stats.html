@@ -23,7 +23,7 @@ Squiggle, respectively."><!-- Global site tag (gtag.js) - Google Analytics --><s
 
     <a class="navbar-brand me-2" href="../index.html">fitzRoy</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.8.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,7 +76,7 @@ Squiggle, respectively."><!-- Global site tag (gtag.js) - Google Analytics --><s
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Fetch Player Stats</h1>
-      <small class="dont-index">Source: <a href="https://github.com/jimmyday12/fitzRoy/blob/main/R/fetch-player-stats.R" class="external-link"><code>R/fetch-player-stats.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/jimmyday12/fitzRoy/blob/v1.8.0/R/fetch-player-stats.R" class="external-link"><code>R/fetch-player-stats.R</code></a></small>
       <div class="d-none name"><code>fetch_player_stats.Rd</code></div>
     </div>
 
@@ -174,16 +174,6 @@ corresponding the <code><a href="https://rdrr.io/r/base/Sys.time.html" class="ex
     <p>A Tibble with the player stats from the relevant <code>season</code> and <code>round</code>.</p>
     </div>
     <div class="section level2">
-    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>For <code>fetch_player_stats_footywire()</code>, <code>round_number</code> filters to the given
-round(s) before any match data is downloaded, so only those matches are
-fetched. Rounds are numbered as on footywire: "Round N" is <code>N</code> (the 2024
-Opening Round is "Round 0" on footywire), and finals continue on from the
-last home-and-away round (e.g. in 2024 the Qualifying and Elimination Finals
-are round 25 and the Grand Final is round 28). A round name such as
-<code>"Grand Final"</code> can also be given.</p>
-    </div>
-    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index">
 <ul><li><p>fetch_player_stats_footywire for Footywire data.</p></li>
@@ -213,9 +203,6 @@ are round 25 and the Grand Final is round 28). A round name such as
 <span class="r-in"><span><span class="fu">fetch_player_stats_afltables</span><span class="op">(</span><span class="fl">2020</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">fetch_fixture_fryzigg</span><span class="op">(</span><span class="fl">2020</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">fetch_player_stats_footywire</span><span class="op">(</span><span class="fl">2020</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Only download one round from footywire</span></span></span>
-<span class="r-in"><span><span class="fu">fetch_player_stats_footywire</span><span class="op">(</span><span class="fl">2024</span>, round_number <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

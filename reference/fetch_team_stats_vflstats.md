@@ -6,7 +6,7 @@ Fetch VFLM/VFLW Team Stats from vflstats
 
 ``` r
 fetch_team_stats_vflstats(
-  season = as.numeric(format(Sys.Date(), "%Y")),
+  season = 2025,
   summary_type = c("totals", "averages"),
   comp = c("VFLM", "VFLW")
 )
@@ -16,7 +16,7 @@ fetch_team_stats_vflstats(
 
 - season:
 
-  Integer. A year from 2021 onward. Defaults to the current year.
+  Integer. A year from 2021 onward.
 
 - summary_type:
 

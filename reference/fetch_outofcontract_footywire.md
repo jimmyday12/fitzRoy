@@ -5,14 +5,14 @@ Fetch Out of Contract AFL Players from FootyWire
 ## Usage
 
 ``` r
-fetch_outofcontract_footywire(year = as.numeric(format(Sys.Date(), "%Y")))
+fetch_outofcontract_footywire(year = 2026)
 ```
 
 ## Arguments
 
 - year:
 
-  Numeric. Year to fetch (e.g. 2026). Defaults to the current year.
+  Numeric. Year to fetch (e.g. 2026)
 
 ## Value
 
