@@ -4,6 +4,8 @@
 
 ## fitzRoy 1.9.0
 
+CRAN release: 2026-12-16
+
 ### Breaking changes
 
 - The 15 internal functions deprecated in fitzRoy 1.0.0 now error with a
