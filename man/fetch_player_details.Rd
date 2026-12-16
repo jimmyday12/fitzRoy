@@ -16,6 +16,7 @@ fetch_player_details(
   player = NULL,
   player_id = NULL,
   match = c("exact", "regex", "fuzzy"),
+  official_teams = FALSE,
   ...
 )
 
@@ -48,9 +49,9 @@ fetch_player_details_footywire(team = NULL, current = TRUE)
 
 \item{match}{One of "exact", "regex", or "fuzzy". Controls how \code{player} is matched. Default "exact".}
 
-\item{...}{Optional parameters passed onto various functions depending on source.}
+\item{official_teams}{Logical, defaults to \code{FALSE}. With \code{FALSE}, \code{team} can be fitzRoy's usual team name or any club name, nickname, abbreviation or Indigenous name the AFL API uses (e.g. "Adelaide", "Crows", "ADEL" or "Kuwarna"), and the returned \code{team} column uses fitzRoy's standard name (e.g. "Adelaide"). With \code{TRUE}, \code{team} is matched the same way but the \code{team} column keeps the name you gave. Use \code{fetch_teams_afl()} to see the API's team names. Only used when \code{source = "AFL"}.}
 
-\item{official_teams}{boolean, defaults to FALSE. Indicates if we should match \code{team} to the official list from the API. If this is TRUE, it will use the list from the API and uou can use \code{fetch_teams_afl} to see what these names should be}
+\item{...}{Optional parameters passed onto various functions depending on source.}
 }
 \value{
 A Tibble with the details of the relevant players.

@@ -50,6 +50,7 @@ fetch_player_details <- function(team = NULL,
                                  player = NULL,
                                  player_id = NULL,
                                  match = c("exact","regex","fuzzy"),
+                                 official_teams = FALSE,
                                  ...) {
   # checks
   check_comp_source(comp, source)
@@ -67,11 +68,11 @@ fetch_player_details <- function(team = NULL,
   # fetch
   if (source == "AFL" && (is.null(season) || !current)) {
     # historical data covers 2012 to `season`, so a single call handles it
-    dat <- fetch_player_details_afl(team = team, season = season, comp = comp, current = current)
+    dat <- fetch_player_details_afl(team = team, season = season, comp = comp, current = current, official_teams = official_teams)
   } else if (source == "AFL") {
     dat <- purrr::map_dfr(
       season,
-      ~ fetch_player_details_afl(team = team, season = .x, current = current, comp = comp)
+      ~ fetch_player_details_afl(team = team, season = .x, current = current, comp = comp, official_teams = official_teams)
     )
   } else if (source == "afltables") {
     dat <- fetch_player_details_afltables(team = team)
@@ -97,7 +98,7 @@ fetch_player_details <- function(team = NULL,
 }
 
 #' @param season Season in YYYY format
-#' @param official_teams boolean, defaults to FALSE. Indicates if we should match `team` to the official list from the API. If this is TRUE, it will use the list from the API and uou can use `fetch_teams_afl` to see what these names should be
+#' @param official_teams Logical, defaults to `FALSE`. With `FALSE`, `team` can be fitzRoy's usual team name or any club name, nickname, abbreviation or Indigenous name the AFL API uses (e.g. "Adelaide", "Crows", "ADEL" or "Kuwarna"), and the returned `team` column uses fitzRoy's standard name (e.g. "Adelaide"). With `TRUE`, `team` is matched the same way but the `team` column keeps the name you gave. Use `fetch_teams_afl()` to see the API's team names. Only used when `source = "AFL"`.
 #' @rdname fetch_player_details
 #' @export
 fetch_player_details_afl <- function(season = NULL, team = NULL, current = TRUE, comp = "AFLM", official_teams = FALSE) {
@@ -140,12 +141,16 @@ fetch_player_details_afl <- function(season = NULL, team = NULL, current = TRUE,
   # resolve the team to its AFL API id. Matching uses stable club fields, so it
   # still works when the API returns Indigenous team names (Sir Doug Nicholls
   # Round), and it looks the id up for `comp` (AFLW ids differ from AFLM ones).
+  # With `official_teams = FALSE`, `team` can be any name `find_team_id()`
+  # recognises, and the returned `team` column uses fitzRoy's standard name for
+  # it (e.g. "Crows" and "Kuwarna" both give "Adelaide").
   if (!is.null(team)) {
+    api_teams <- fetch_teams_afl(comp)
     if (!official_teams) {
       team_check_afl(team)
     }
-    team_ids <- find_team_id(team, comp)
-    team_names <- team
+    team_ids <- find_team_id(team, comp, api_teams = api_teams)
+    team_names <- if (official_teams) team else standard_team_name_afl(team_ids, api_teams)
   } else {
     team_dat <- find_team_id(team, comp = comp)
     team_ids <- team_dat$id
