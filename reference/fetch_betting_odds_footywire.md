@@ -21,15 +21,24 @@ fetch_betting_odds_footywire(
 
 - end_season:
 
-  Last season to return, in yyyy format
+  Last season to return, in yyyy format. The last season with data
+  available is 2020 (see Data availability).
 
 ## Value
 
-Returns a data frame containing betting odds and basic match info
+Returns a data frame containing betting odds and basic match info, or
+`NULL` if none of the requested seasons have data.
 
 ## Details
 
 The data frame contains the home and away team as well as venue.
+
+## Data availability
+
+Footywire stopped publishing betting odds after the 2020 season, so data
+is only available for the 2010 to 2020 seasons. Requesting a later
+season returns no data for it and gives a warning saying so
+([\#157](https://github.com/jimmyday12/fitzRoy/issues/157)).
 
 ## Examples
 

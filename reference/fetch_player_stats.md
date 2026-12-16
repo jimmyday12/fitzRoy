@@ -102,6 +102,16 @@ fetch_player_stats_footywire(
 
 A Tibble with the player stats from the relevant `season` and `round`.
 
+## Details
+
+For `fetch_player_stats_footywire()`, `round_number` filters to the
+given round(s) before any match data is downloaded, so only those
+matches are fetched. Rounds are numbered as on footywire: "Round N" is
+`N` (the 2024 Opening Round is "Round 0" on footywire), and finals
+continue on from the last home-and-away round (e.g. in 2024 the
+Qualifying and Elimination Finals are round 25 and the Grand Final is
+round 28). A round name such as `"Grand Final"` can also be given.
+
 ## See also
 
 - fetch_player_stats_footywire for Footywire data.
@@ -134,5 +144,8 @@ fetch_player_stats(2015, round = 5, source = "fryzigg")
 fetch_player_stats_afltables(2020)
 fetch_fixture_fryzigg(2020)
 fetch_player_stats_footywire(2020)
+
+# Only download one round from footywire
+fetch_player_stats_footywire(2024, round_number = 1)
 } # }
 ```

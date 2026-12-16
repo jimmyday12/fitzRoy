@@ -1,5 +1,133 @@
 # Changelog
 
+## fitzRoy 1.9.0
+
+### Breaking changes
+
+- The 15 internal functions deprecated in fitzRoy 1.0.0 now error with a
+  pointer to their replacement, instead of warning
+  ([\#291](https://github.com/jimmyday12/fitzRoy/issues/291)):
+  [`get_match_results()`](https://jimmyday12.github.io/fitzRoy/reference/get_match_results.md),
+  [`get_afltables_stats()`](https://jimmyday12.github.io/fitzRoy/reference/get_afltables_stats.md),
+  [`get_footywire_stats()`](https://jimmyday12.github.io/fitzRoy/reference/get_footywire_stats.md),
+  [`update_footywire_stats()`](https://jimmyday12.github.io/fitzRoy/reference/update_footywire_stats.md),
+  [`get_fixture()`](https://jimmyday12.github.io/fitzRoy/reference/get_fixture.md),
+  [`get_footywire_betting_odds()`](https://jimmyday12.github.io/fitzRoy/reference/get_footywire_betting_odds.md),
+  [`get_footywire_match_results()`](https://jimmyday12.github.io/fitzRoy/reference/get_footywire_match_results.md),
+  [`get_footywire_match_ids()`](https://jimmyday12.github.io/fitzRoy/reference/get_footywire_match_ids.md),
+  [`get_fryzigg_stats()`](https://jimmyday12.github.io/fitzRoy/reference/get_fryzigg_stats.md),
+  [`get_aflw_player_stats()`](https://jimmyday12.github.io/fitzRoy/reference/get_aflw_player_stats.md),
+  [`get_afl_fixture()`](https://jimmyday12.github.io/fitzRoy/reference/get_afl_fixture.md),
+  [`return_ladder()`](https://jimmyday12.github.io/fitzRoy/reference/return_ladder.md),
+  [`get_squiggle_data()`](https://jimmyday12.github.io/fitzRoy/reference/get_squiggle_data.md),
+  [`get_aflw_cookie()`](https://jimmyday12.github.io/fitzRoy/reference/get_aflw_cookie.md)
+  and
+  [`get_aflw_match_data()`](https://jimmyday12.github.io/fitzRoy/reference/get_aflw_match_data.md).
+  None are exported, so this only affects code that calls them through
+  `fitzRoy:::`.
+
+- `get_score_progression_raw()` has been removed. It has been defunct
+  since fitzRoy 1.0.0.
+
+### Minor improvements
+
+- [`fetch_player_stats_footywire()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_player_stats.md)
+  (and `fetch_player_stats(source = "footywire")`) now respects
+  `round_number`, which was previously ignored
+  ([\#252](https://github.com/jimmyday12/fitzRoy/issues/252)). Only
+  matches in the requested round(s) are downloaded, rather than the
+  whole season. `round_number` takes rounds as footywire numbers them
+  (“Round 0” is `0`, and finals follow on from the last home-and-away
+  round), several rounds (e.g. `1:3`), or a round name such as
+  `"Grand Final"`. `check_existing = TRUE` still uses matches already
+  cached in fitzRoy_data and only scrapes the missing ones. A round with
+  no completed matches gives a warning and an empty tibble.
+
+- [`fetch_betting_odds_footywire()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_betting_odds_footywire.md)
+  now gives a single clear warning when asked for seasons after 2020, as
+  footywire only publishes betting odds for 2010 to 2020
+  ([\#157](https://github.com/jimmyday12/fitzRoy/issues/157)). This
+  replaces the per-season “Skipping 2021…” warnings, and asking only for
+  post-2020 seasons no longer quietly returns 2020 data. It returns
+  `NULL` when no requested season has data (previously `NA` in some
+  cases).
+
+- Functions with a hard-coded default season now default to the current
+  year, so they keep returning current data from 2027 on:
+  [`fetch_outofcontract()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_outofcontract.md)
+  /
+  [`fetch_outofcontract_footywire()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_outofcontract_footywire.md)
+  (was 2026),
+  [`fetch_supercoach_scores()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_supercoach_scores.md)
+  /
+  [`fetch_fantasy_scores()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_fantasy_scores.md)
+  (was 2025) and
+  [`fetch_team_stats_vflstats()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_team_stats_vflstats.md)
+  (was 2025).
+
+- `fetch_player_details(source = "AFL")` and
+  [`fetch_player_details_afl()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_player_details.md)
+  now accept any club name, nickname, abbreviation or Indigenous name
+  for `team`, case-insensitively: “Adelaide”, “Adelaide Crows”, “Crows”,
+  “ADEL” and “Kuwarna” all return Adelaide’s players. Previously
+  anything other than the 18 standard names (e.g. “Adelaide”, “Geelong”,
+  “GWS”) gave an error. The returned `team` column uses the standard
+  name, so it is the same whichever name you used. With
+  `official_teams = TRUE`, the `team` column keeps the name you gave, as
+  before.
+
+- The internal `find_team_id()` now errors with a message naming the
+  team and the valid options when a team can’t be matched, instead of
+  returning `Inf` and silently giving 0 rows
+  ([\#295](https://github.com/jimmyday12/fitzRoy/issues/295)).
+
+### Bug fixes
+
+- `fetch_player_details(current = FALSE, source = "AFL")` and
+  `fetch_player_details_afl(current = FALSE)` no longer error with
+  `` `season` must be size N or 1, not M ``
+  ([\#295](https://github.com/jimmyday12/fitzRoy/issues/295)). Each
+  historical season is now fetched separately and the results combined.
+  Historical data covers every season from 2012 up to and including
+  `season` (the latest season when `season` is not supplied), so
+  `season = 2014, current = FALSE` returns the 2012-2014 lists. A season
+  with no data on AFL.com.au is skipped with a warning rather than
+  failing the whole request.
+
+- [`fetch_player_details_afl()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_player_details.md)
+  (and `fetch_player_details(source = "AFL")`) now returns players
+  during Sir Doug Nicholls Round
+  ([\#261](https://github.com/jimmyday12/fitzRoy/issues/261),
+  [\#262](https://github.com/jimmyday12/fitzRoy/issues/262)). During
+  that round the AFL API returns Indigenous team names
+  (e.g. “Kuwarna”/`KUW` for Adelaide), so team lookups matched nothing
+  and returned 0 rows. Teams are now matched on the API’s stable club
+  fields, so the usual team names (e.g. “Adelaide”) work whatever names
+  the API is returning.
+
+- [`fetch_player_details()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_player_details.md)
+  now passes `official_teams` on to
+  [`fetch_player_details_afl()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_player_details.md).
+  It was previously ignored.
+
+- `fetch_player_details_afl(comp = "AFLW", team = ...)` now returns AFLW
+  players. Without `official_teams = TRUE` it used the AFLM team ids,
+  which differ from the AFLW ones, and returned no players.
+
+- [`fetch_player_stats_afltables()`](https://jimmyday12.github.io/fitzRoy/reference/fetch_player_stats.md)
+  no longer returns `ID = NA` for players missing from the cached player
+  ID table ([\#286](https://github.com/jimmyday12/fitzRoy/issues/286)).
+  Their IDs are now looked up from the player’s afltables page. This
+  covers recent debutants and players whose afltables page has been
+  renamed (e.g. `Charlie_Cameron.html` became `Charlie_Cameron3.html`).
+
+### Testing
+
+- Tests that hit api.squiggle.com.au or afltables.com now skip, rather
+  than fail, when the site refuses or times out a CI runner’s request
+  ([\#303](https://github.com/jimmyday12/fitzRoy/issues/303)). Assertion
+  failures still fail the build.
+
 ## fitzRoy 1.8.0
 
 CRAN release: 2026-08-23

@@ -31,8 +31,8 @@ using the `source =` argument.
 
 ### AFL website
 
-We provide data from the (AFL website)\[<https://www.afl.com.au/>\] as
-the default to any `fetch_` function. This data is from the official AFL
+We provide data from the [AFL website](https://www.afl.com.au/) as the
+default to any `fetch_` function. This data is from the official AFL
 data provider. With this data, we can return data for both the Mens and
 Womens competitions. The oldest data is from 2012. It provides access to
 all data types including results, fixtures, ladders, lineups and stats.

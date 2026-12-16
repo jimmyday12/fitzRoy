@@ -12,8 +12,10 @@ data from the AFL website, AFL Tables and Footywire respectively.
 
 The function will typically be used to return the current team lists.
 For historical data, you can use `current = FALSE`. This will return all
-historical data for AFL.com and Footywire data. AFLTables data will
-always return historical data.
+historical data for AFL.com and Footywire data. For AFL.com, historical
+data covers every season from 2012 up to and including `season` (the
+latest season if `season` is not supplied). AFLTables data will always
+return historical data.
 
 ## Usage
 
@@ -27,6 +29,7 @@ fetch_player_details(
   player = NULL,
   player_id = NULL,
   match = c("exact", "regex", "fuzzy"),
+  official_teams = FALSE,
   ...
 )
 
@@ -82,16 +85,19 @@ fetch_player_details_footywire(team = NULL, current = TRUE)
   One of "exact", "regex", or "fuzzy". Controls how `player` is matched.
   Default "exact".
 
+- official_teams:
+
+  Logical, defaults to `FALSE`. With `FALSE`, `team` can be fitzRoy's
+  usual team name or any club name, nickname, abbreviation or Indigenous
+  name the AFL API uses (e.g. "Adelaide", "Crows", "ADEL" or "Kuwarna"),
+  and the returned `team` column uses fitzRoy's standard name (e.g.
+  "Adelaide"). With `TRUE`, `team` is matched the same way but the
+  `team` column keeps the name you gave. Use `fetch_teams_afl()` to see
+  the API's team names. Only used when `source = "AFL"`.
+
 - ...:
 
   Optional parameters passed onto various functions depending on source.
-
-- official_teams:
-
-  boolean, defaults to FALSE. Indicates if we should match `team` to the
-  official list from the API. If this is TRUE, it will use the list from
-  the API and uou can use `fetch_teams_afl` to see what these names
-  should be
 
 ## Value
 
